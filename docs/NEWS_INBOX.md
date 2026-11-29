@@ -81,3 +81,13 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 **Tasks for the planning agent**
 
 - [ ] Use Gradle 9.9.3 rather than 9.9.2 when doing the open wrapper bump — 9.9.3 has the same security fixes plus a Windows startup regression fix, so one bump covers both. Label: `[AGENT]` · Priority: P3 · https://github.com/gradle/gradle/releases/tag/v9.9.3 (BUILD_PLAN row left unchanged)
+
+## 2026-11-29
+
+**News and updates**
+
+- Tauri [2.13.0](https://github.com/tauri-apps/tauri/releases/tag/tauri-v2.13.0) (Nov 28) adds an opt-in `linux-ksni` Cargo feature that moves the Linux tray from libappindicator to StatusNotifierItem over D-Bus, so left/middle-click events and tooltips finally work on Linux ([tray platform notes](https://github.com/tauri-apps/tauri/blob/dev/crates/tauri/src/tray/mod.rs)); it also raises the MSRV to Rust 1.92 and moves to wry 0.58 / gtk 0.19 (breaking only for direct GTK-crate users, which this repo is not). continuum-calendar's tray.rs opens the main window on `TrayIconEvent::Click { button: Left }` and sets a remaining-today tooltip that docs/PARITY_MATRIX.md promises on Linux, but on the .deb neither works today. The open lane row 4 (tauri 2.11.5 → 2.11.6+, GHSA-w28w-mhc8-qvjv) is retargeted to 2.13.0, which also includes that fix. [CLI 2.13.0](https://github.com/tauri-apps/tauri/releases/tag/tauri-cli-v2.13.0)
+
+**Tasks for the planning agent**
+
+- [x] Do the open tauri bump to 2.13.0 (crate plus @tauri-apps/api/cli), enable the `linux-ksni` feature, raise rust-version 1.77.2 → 1.92, and check tray left-click, tooltip and right-click menu on Mint Cinnamon — The tray code and PARITY_MATRIX assume Linux click and tooltip support that libappindicator never delivered, 2.13 is the first release where it can work, and it also covers GHSA-w28w-mhc8-qvjv. Label: `[AGENT]` · Priority: P2 · https://github.com/tauri-apps/tauri/releases/tag/tauri-v2.13.0 (synced to BUILD_PLAN: lane row 4 retargeted)
