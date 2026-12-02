@@ -91,3 +91,13 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 **Tasks for the planning agent**
 
 - [x] Do the open tauri bump to 2.13.0 (crate plus @tauri-apps/api/cli), enable the `linux-ksni` feature, raise rust-version 1.77.2 → 1.92, and check tray left-click, tooltip and right-click menu on Mint Cinnamon — The tray code and PARITY_MATRIX assume Linux click and tooltip support that libappindicator never delivered, 2.13 is the first release where it can work, and it also covers GHSA-w28w-mhc8-qvjv. Label: `[AGENT]` · Priority: P2 · https://github.com/tauri-apps/tauri/releases/tag/tauri-v2.13.0 (synced to BUILD_PLAN: lane row 4 retargeted)
+
+## 2026-12-02
+
+**News and updates**
+
+- Compose Multiplatform [1.13.0](https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.13.0) is stable (Dec 1, [Kotlin blog](https://blog.jetbrains.com/kotlin/2026/12/compose-multiplatform-1-13-0/)). It is built on Kotlin 2.4.20 (minimum 2.4.0 for Kotlin/Native and 2.4.20 for JS/Wasm), adds AppCDS/AOT for faster desktop startup, deletes the deprecated `compose.web.targets(...)` Gradle API, moves Skottie out of the core Skiko binary, and strips JRE fonts from desktop distributables by default. The kmp/ track is still on Compose Multiplatform 1.7.3 with Kotlin 2.1.21 (kmp/gradle/libs.versions.toml), so the upgrade also needs a Kotlin jump of three minors. The open 11-18 board row still points at 1.13.0-rc01, so it is retargeted in place to the stable release rather than duplicated.
+
+**Tasks for the planning agent**
+
+- [x] Retarget the open Compose Multiplatform row to 1.13.0 stable and plan it together with Kotlin 2.1.21 → 2.4.20+ for kmp/ (check JRE font stripping in the desktop distributable) — the board row points at a superseded RC, and 1.13 cannot be built with the current Kotlin. Label: `[AGENT]` · Priority: P2 · https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.13.0 (synced to BUILD_PLAN: lane row 2 retargeted)
