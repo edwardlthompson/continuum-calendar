@@ -101,3 +101,13 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 **Tasks for the planning agent**
 
 - [x] Retarget the open Compose Multiplatform row to 1.13.0 stable and plan it together with Kotlin 2.1.21 → 2.4.20+ for kmp/ (check JRE font stripping in the desktop distributable) — the board row points at a superseded RC, and 1.13 cannot be built with the current Kotlin. Label: `[AGENT]` · Priority: P2 · https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.13.0 (synced to BUILD_PLAN: lane row 2 retargeted)
+
+## 2026-12-03
+
+**News and updates**
+
+- Kotlin [2.5.0](https://blog.jetbrains.com/kotlin/2026/12/kotlin-2-5-0-released/) is stable (Dec 2, [release](https://github.com/JetBrains/kotlin/releases/tag/v2.5.0)): Kotlin/Wasm goes Stable, Swift export is Beta, the JVM backend supports Java 28 and multiplatform libraries get a new publication format. Per [What's new in 2.5.0](https://kotlinlang.org/docs/whatsnew25.html), the minimum Android Gradle plugin is now 8.8.2, and using the Android Gradle plugin's Kotlin integration directly (kotlin-android, or `androidTarget` with `com.android.application`/`com.android.library` in KMP) is deprecated: KMP projects should move to AGP 9+, and library modules to Google's Android-KMP library plugin with `androidTarget` renamed to `android`. kmp/ is on Kotlin 2.1.21, AGP 8.7.3 and Compose Multiplatform 1.7.3 (kmp/gradle/libs.versions.toml), and continuum-ui, continuum-domain and continuum-platform all use `androidTarget()`. The latest Compose Multiplatform is always compatible with the latest Kotlin ([compatibility](https://kotlinlang.org/docs/multiplatform/compose-compatibility-and-versioning.html)), so the open Compose Multiplatform 1.13.0 row can go to 2.5.0 instead of 2.4.20 once AGP is raised; the earlier 2.5.0-RC2 trial-build task can now use the stable release.
+
+**Tasks for the planning agent**
+
+- [ ] If the Compose Multiplatform 1.13.0 upgrade goes to Kotlin 2.5.0, raise AGP from 8.7.3 to at least 8.8.2 in the same change and plan the later move to AGP 9 with Google's Android-KMP library plugin (`androidTarget` → `android`, deprecated pairing in 2.5.0) — AGP 8.7.3 is below Kotlin 2.5.0's minimum supported version, so a Kotlin-only bump would leave the build on an unsupported pairing. Label: `[AGENT]` · Priority: P3 · https://kotlinlang.org/docs/whatsnew25.html
