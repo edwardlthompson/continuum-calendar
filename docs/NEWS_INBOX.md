@@ -111,3 +111,13 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 **Tasks for the planning agent**
 
 - [ ] If the Compose Multiplatform 1.13.0 upgrade goes to Kotlin 2.5.0, raise AGP from 8.7.3 to at least 8.8.2 in the same change and plan the later move to AGP 9 with Google's Android-KMP library plugin (`androidTarget` → `android`, deprecated pairing in 2.5.0) — AGP 8.7.3 is below Kotlin 2.5.0's minimum supported version, so a Kotlin-only bump would leave the build on an unsupported pairing. Label: `[AGENT]` · Priority: P3 · https://kotlinlang.org/docs/whatsnew25.html
+
+## 2026-12-04
+
+**News and updates**
+
+- JetBrains published the first [Kotlin Ecosystem Security Digest](https://blog.jetbrains.com/kotlin/2026/12/kotlin-ecosystem-security-digest-1-copy/) (Dec 4). Kotlin 2.5.0 fixes four CVEs (a high-severity path traversal in Kotlin Multiplatform dependency metadata, KAPT classpath snapshots, Kotlin/Native unpacking and Kotlin/JS package names); kotlinx.serialization before 1.12.0 can be knocked over by deeply nested JSON (CVE-2026-135271, low); Kotlin before 2.4.20 has a build-cache deserialization bug ([CVE-2026-53914](https://github.com/advisories/GHSA-r937-wjx7-w2jp)); Ktor 3.6.1/3.6.2 fix request smuggling and DoS in the CIO engine, session forgery, auth bypasses and client cookie/cache leaks. kmp/ is on Kotlin 2.1.21 with kotlinx-serialization 1.7.3 (kmp/gradle/libs.versions.toml) and the Android app in apps/mobile on Kotlin 2.3.10, so both are behind every fix listed; the open Compose Multiplatform 1.13.0 row already plans the kmp/ Kotlin bump. kotlinx.serialization [1.12.0](https://github.com/Kotlin/kotlinx.serialization/releases/tag/v1.12.0) had a breaking exception-propagation change that 1.13.0 rolled back, so 1.13.0 is the version to pick.
+
+**Tasks for the planning agent**
+
+- [ ] When the Compose Multiplatform 1.13.0 / Kotlin upgrade lands in kmp/, bump kotlinx-serialization 1.7.3 to 1.13.0 in the same change, and raise apps/mobile from Kotlin 2.3.10 to at least 2.4.20 — the Kotlin bump alone leaves the JSON nesting DoS, and apps/mobile is on its own catalog that the kmp/ row does not touch. Label: `[AGENT]` · Priority: P3 · https://blog.jetbrains.com/kotlin/2026/12/kotlin-ecosystem-security-digest-1-copy/
