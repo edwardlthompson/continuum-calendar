@@ -1,7 +1,7 @@
 # Build Plan
 
 <!-- remaining-tally -->
-**Remaining:** AGENT 5 · AUTO 0 · HUMAN 1 · ADB 0 · **6 open**
+**Remaining:** AGENT 6 · AUTO 0 · HUMAN 1 · ADB 0 · **7 open**
 <!-- /remaining-tally -->
 
 Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAINING.md](docs/HUMAN_REMAINING.md) · Backlog: [HUMAN_BACKLOG.md](HUMAN_BACKLOG.md)
@@ -80,6 +80,7 @@ Standing queue for This Computer. Rows: `🔲 [AGENT][LOCAL] … — scope: path
 2. 🔲 [AGENT] Plan a Compose Multiplatform upgrade from 1.7.3 to 1.13.0 (stable Dec 1) together with Kotlin 2.1.21 → 2.4.20+ (CMP 1.13 needs Kotlin 2.4.x; check the desktop distributable now that JRE fonts are stripped by default) — scope: kmp/ (news P2, 2026-11-18; retargeted 2026-12-02 from 1.13.0-rc01) https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.13.0
 3. 🔲 [AGENT] Bump the Gradle wrapper 9.6.1 (apps/mobile), 9.7.1 (kmp), 9.9.0 (examples/android) → 9.9.2 and commit the regenerated wrapper jar and distributionSha256Sum (4 High security fixes: SFTP host keys, snapshot dependency verification, TestKit temp dir, daemon registry, also gets the 9.9.1 Critical version-catalog fix) — scope: apps/mobile/gradle/wrapper/,kmp/gradle/wrapper/,examples/android/gradle/wrapper/ (news P2, 2026-11-20) https://docs.gradle.org/9.9.2/release-notes.html
 4. 🔲 [AGENT] Bump tauri 2.11.5 → 2.13.0 (crate + @tauri-apps/api/cli), enable the linux-ksni feature so the Linux tray left-click and remaining-today tooltip work, raise rust-version 1.77.2 → 1.92, and smoke the desktop app (tray on Mint Cinnamon); 2.13.0 also includes the High IPC channel-fetch ACL bypass fix that Dependabot can't see (GHSA-w28w-mhc8-qvjv); also add a cargo entry for apps/desktop/src-tauri to .github/dependabot.yml — scope: apps/desktop/src-tauri/,apps/desktop/package.json,.github/dependabot.yml (news P2, 2026-11-29) https://github.com/tauri-apps/tauri/releases/tag/tauri-v2.13.0
+5. 🔲 [AGENT] Bump the Gradle wrapper 9.6.1 (apps/mobile), 9.7.1 (kmp), 9.9.1 (examples/android) → 9.9.4 and commit the regenerated wrapper jar and distributionSha256Sum (Critical Kotlin DSL plugin-accessor code injection, High includeModule regex filter; supersedes the open 9.9.2/8.14.8 wrapper row) — scope: apps/mobile, kmp, examples/android (news P1, 2026-12-11) https://docs.gradle.org/9.9.4/release-notes.html
 <!-- local-agent-lane:end -->
 
 ### Cloud agent (Cursor Cloud)

@@ -121,3 +121,13 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 **Tasks for the planning agent**
 
 - [ ] When the Compose Multiplatform 1.13.0 / Kotlin upgrade lands in kmp/, bump kotlinx-serialization 1.7.3 to 1.13.0 in the same change, and raise apps/mobile from Kotlin 2.3.10 to at least 2.4.20 — the Kotlin bump alone leaves the JSON nesting DoS, and apps/mobile is on its own catalog that the kmp/ row does not touch. Label: `[AGENT]` · Priority: P3 · https://blog.jetbrains.com/kotlin/2026/12/kotlin-ecosystem-security-digest-1-copy/
+
+## 2026-12-11
+
+**News and updates**
+
+- Gradle [9.9.4](https://docs.gradle.org/9.9.4/release-notes.html) and [8.14.9](https://docs.gradle.org/8.14.9/release-notes.html) (Dec 10) fix a **Critical (9.3)** code-injection bug in Kotlin DSL plugin accessors and a High (8.9) bug where the repository content filter includeModule matched module names as regular expressions, so a filter could let in modules it was meant to exclude. Both also bump bundled Apache Commons Codec, Apache MINA SSHD (4 CVEs) and dd-plist. This repo's wrapper is on 9.6.1 (apps/mobile), 9.7.1 (kmp), 9.9.1 (examples/android); the target is 9.9.4.
+
+**Tasks for the planning agent**
+
+- [x] Bump the Gradle wrapper 9.6.1 (apps/mobile), 9.7.1 (kmp), 9.9.1 (examples/android) → 9.9.4 and commit the regenerated wrapper jar and distributionSha256Sum (Critical Kotlin DSL plugin-accessor code injection, High includeModule regex filter; supersedes the open 9.9.2/8.14.8 wrapper row) — It closes a Critical build-time code-injection hole and a dependency-filter bypass in every Gradle build of this repo. Label: [AGENT] · Priority: P1 · https://docs.gradle.org/9.9.4/release-notes.html (synced to BUILD_PLAN)
