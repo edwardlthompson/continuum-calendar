@@ -1,10 +1,58 @@
 use std::io::{Read, Write};
 use std::net::TcpListener;
+use std::sync::Mutex;
 use std::thread;
 use std::time::Duration;
 
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
+
+/// PKCE S256 code verifier (64 random bytes, base64url).
+pub fn generate_code_verifier() -> String {
+    let bytes: Vec<u8> = (0..64).map(|_| rand::random::<u8>()).collect();
+    base64url_encode(&bytes)
+}
+
+/// PKCE S256 code challenge = base64url(SHA256(verifier)).
+pub fn code_challenge(verifier: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let hash = Sha256::digest(verifier.as_bytes());
+    base64url_encode(&hash)
+}
+
+/// State token (32 random bytes, base64url).
+pub fn generate_state() -> String {
+    let bytes: Vec<u8> = (0..32).map(|_| rand::random::<u8>()).collect();
+    base64url_encode(&bytes)
+}
+
+fn base64url_encode(bytes: &[u8]) -> String {
+    use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
+    URL_SAFE_NO_PAD.encode(bytes)
+}
+
+/// Single-use state store to prevent replay attacks.
+static USED_STATES: std::sync::LazyLock<Mutex<std::collections::HashSet<String>>> =
+    std::sync::LazyLock::new(|| Mutex::new(std::collections::HashSet::new()));
+
+fn mark_state_used(state: &str) -> bool {
+    if let Ok(mut states) = USED_STATES.lock() {
+        if states.contains(state) {
+            return false; // replay detected
+        }
+        states.insert(state.to_string());
+        // Prune old states to prevent unbounded growth
+        if states.len() > 1000 {
+            let to_remove: Vec<_> = states.iter().take(states.len() - 500).cloned().collect();
+            for s in to_remove {
+                states.remove(&s);
+            }
+        }
+        true
+    } else {
+        true // fail open if lock fails
+    }
+}
 
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -248,4 +296,52 @@ fn urlencoding_decode(s: &str) -> String {
         }
     }
     String::from_utf8_lossy(&out).into_owned()
+}
+
+/// Revoke a Google OAuth token. Calls oauth2.googleapis.com/revoke.
+pub fn revoke_google_token(token: &str) -> Result<(), String> {
+    let url = "https://oauth2.googleapis.com/revoke";
+    let body = format!("token={}", url_encode(token));
+    let response = ureq::post(url)
+        .set("Content-Type", "application/x-www-form-urlencoded")
+        .send_string(&body)
+        .map_err(|e| format!("revoke request failed: {e}"))?;
+    if response.status() == 200 {
+        Ok(())
+    } else {
+        Err(format!("revoke returned status {}", response.status()))
+    }
+}
+
+fn url_encode(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() * 3);
+    for b in s.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
+            other => {
+                out.push('%');
+                let hi = (other >> 4) as u32;
+                let lo = (other & 0xF) as u32;
+                out.push(char::from_digit(hi, 16).unwrap().to_ascii_uppercase());
+                out.push(char::from_digit(lo, 16).unwrap().to_ascii_uppercase());
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn url_encode_handles_special_chars() {
+        assert_eq!(url_encode("hello world"), "hello%20world");
+        assert_eq!(url_encode("a=b&c=d"), "a%3Db%26c%3Dd");
+    }
+
+    #[test]
+    fn url_encode_passes_through_safe_chars() {
+        assert_eq!(url_encode("abc-123_xyz.test~ok"), "abc-123_xyz.test~ok");
+    }
 }

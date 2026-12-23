@@ -4,6 +4,7 @@ use std::sync::Mutex;
 use tauri::Emitter;
 
 mod autostart_guard;
+mod client;
 mod default_calendar;
 mod dev_ui_guard;
 mod location;
