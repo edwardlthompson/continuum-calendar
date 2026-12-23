@@ -169,6 +169,21 @@ fn handle_oauth_conn(app: &AppHandle, stream: &mut std::net::TcpStream) -> bool 
         return true;
     }
     if let Some(payload) = parse_oauth_query(path) {
+        // PKCE state validation: reject replayed or missing state tokens
+        if !mark_state_used(&payload.state) {
+            let body = "<!DOCTYPE html><html><body style=\"font-family:system-ui;padding:2rem\">\
+                <p>Google sign-in rejected (replayed state) — return to Continuum Calendar and try again.</p>\
+                </body></html>";
+            let _ = write_http(stream, 400, body);
+            write_last_oauth_error(app, "OAuth state replay detected");
+            if let Err(e) = app.emit("oauth-error", OAuthErrorPayload {
+                error: "state_replay".into(),
+                error_description: "The OAuth state token was already used. This may indicate a replay attack.".into(),
+            }) {
+                log::error!("failed to emit oauth-error for state replay: {e}");
+            }
+            return true;
+        }
         let body = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Signed in</title></head>\
             <body style=\"font-family:system-ui,sans-serif;padding:2rem;line-height:1.5;max-width:28rem\">\
             <h1 style=\"font-size:1.25rem;margin:0 0 0.5rem\">You're signed in</h1>\
@@ -298,12 +313,40 @@ fn urlencoding_decode(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+/// Build the Google OAuth authorization URL with PKCE S256 parameters.
+#[tauri::command]
+pub fn build_google_auth_url(
+    client_id: String,
+    redirect_uri: String,
+    code_challenge: String,
+    state: String,
+    scopes: Vec<String>,
+) -> Result<String, String> {
+    if client_id.is_empty() || redirect_uri.is_empty() || code_challenge.is_empty() || state.is_empty() {
+        return Err("Missing required OAuth parameters".into());
+    }
+    let scope_str = scopes.join(" ");
+    Ok(format!(
+        "https://accounts.google.com/o/oauth2/v2/auth?client_id={}&redirect_uri={}&response_type=code&scope={}&state={}&code_challenge={}&code_challenge_method=S256&access_type=offline&prompt=consent",
+        url_encode(&client_id),
+        url_encode(&redirect_uri),
+        url_encode(&scope_str),
+        url_encode(&state),
+        url_encode(&code_challenge),
+    ))
+}
+
 /// Revoke a Google OAuth token. Calls oauth2.googleapis.com/revoke.
-pub fn revoke_google_token(token: &str) -> Result<(), String> {
+#[tauri::command]
+pub fn revoke_google_token(token: String) -> Result<(), String> {
+    if token.is_empty() || token.len() > 16_384 {
+        return Err("Token is empty or too large".into());
+    }
     let url = "https://oauth2.googleapis.com/revoke";
-    let body = format!("token={}", url_encode(token));
+    let body = format!("token={}", url_encode(&token));
     let response = ureq::post(url)
         .set("Content-Type", "application/x-www-form-urlencoded")
+        .timeout(Duration::from_secs(30))
         .send_string(&body)
         .map_err(|e| format!("revoke request failed: {e}"))?;
     if response.status() == 200 {
@@ -343,5 +386,44 @@ mod tests {
     #[test]
     fn url_encode_passes_through_safe_chars() {
         assert_eq!(url_encode("abc-123_xyz.test~ok"), "abc-123_xyz.test~ok");
+    }
+
+    #[test]
+    fn build_auth_url_contains_pkce_params() {
+        let url = build_google_auth_url(
+            "test.apps.googleusercontent.com".into(),
+            "http://127.0.0.1:12345".into(),
+            "challenge123".into(),
+            "state456".into(),
+            vec![
+                "https://www.googleapis.com/auth/calendar.events".into(),
+                "https://www.googleapis.com/auth/drive.appdata".into(),
+            ],
+        ).expect("valid params");
+        assert!(url.contains("code_challenge=challenge123"));
+        assert!(url.contains("code_challenge_method=S256"));
+        assert!(url.contains("state=state456"));
+        assert!(url.contains("access_type=offline"));
+        assert!(url.contains("prompt=consent"));
+        assert!(url.contains("client_id=test.apps.googleusercontent.com"));
+    }
+
+    #[test]
+    fn build_auth_url_rejects_empty_params() {
+        assert!(build_google_auth_url(
+            "".into(),
+            "http://127.0.0.1".into(),
+            "challenge".into(),
+            "state".into(),
+            vec![],
+        ).is_err());
+    }
+
+    #[test]
+    fn mark_state_used_rejects_replay() {
+        // Clear the static store first by using a fresh test
+        let state = "unique_test_state_abc123";
+        assert!(mark_state_used(state));
+        assert!(!mark_state_used(state)); // replay should be rejected
     }
 }

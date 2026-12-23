@@ -105,6 +105,8 @@ pub fn run() {
             oauth::start_oauth_loopback,
             oauth::google_oauth_token,
             oauth::open_external_url,
+            oauth::revoke_google_token,
+            oauth::build_google_auth_url,
             token_vault::save_google_tokens,
             token_vault::load_google_tokens,
             default_calendar::claim_default_calendar,
