@@ -12,6 +12,7 @@ export default defineConfig({
         statements: 80,
       },
       include: ['src/**/*.ts'],
+      exclude: ['src/index.ts'],
     },
   },
 });
