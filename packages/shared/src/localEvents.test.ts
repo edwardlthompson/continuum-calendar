@@ -18,13 +18,13 @@ test('tombstone newer than event.updated drops the peer event', () => {
   const merged = mergeLocalEventsPayload({
     baseCalendars: [],
     baseEvents: [
-      localEv({ id: 'mock-3', calendarId: 'local-default', title: 'Doctor' }),
+      localEv({ id: 'mock-3', calendarId: 'local-default', title: 'Doctor', start: '2026-12-10T13:00:00.000Z', end: '2026-12-10T14:00:00.000Z', updated: '2026-12-10T12:00:00.000Z' }),
     ],
     baseDeleted: [],
     incomingCalendars: [],
     incomingEvents: [],
     incomingDeleted: [
-      { id: 'mock-3', calendarId: 'local-default', deletedAt: '2026-08-13T11:00:00.000Z' },
+      { id: 'mock-3', calendarId: 'local-default', deletedAt: '2026-12-13T11:00:00.000Z' },
     ],
   })
   assert.equal(merged.events.length, 0)

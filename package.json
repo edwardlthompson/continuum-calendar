@@ -6,14 +6,25 @@
   "description": "FOSS cross-platform calendar with rolling week views, explicit empty days, and Google sync",
   "workspaces": [
     "apps/desktop",
-    "packages/shared"
+    "packages/shared",
+    "packages/core"
   ],
   "scripts": {
     "dev:desktop": "npm run dev -w @continuum/desktop",
     "build:desktop": "npm run build -w @continuum/desktop",
     "tauri:dev": "npm run tauri:dev -w @continuum/desktop",
     "tauri:build": "npm run tauri:build -w @continuum/desktop",
-    "typecheck:shared": "npm run typecheck -w @continuum/shared"
+    "typecheck:shared": "npm run typecheck -w @continuum/shared",
+    "typecheck:core": "npm run typecheck -w @continuum/core",
+    "test:core": "npm run test -w @continuum/core",
+    "test:shared": "npm run test -w @continuum/shared",
+    "test:desktop": "npm run test -w @continuum/desktop",
+    "lint:desktop": "npm run lint -w @continuum/desktop",
+    "typecheck": "npm run typecheck:shared && npm run typecheck:core",
+    "lint": "npm run lint:desktop",
+    "test": "npm run test:core && npm run test:shared && npm run test:desktop",
+    "verify": "npm run typecheck && npm run lint && npm run test",
+    "prepare": "husky"
   },
   "keywords": [
     "calendar",
@@ -21,5 +32,17 @@
     "foss",
     "google-calendar",
     "android"
-  ]
+  ],
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^16.1.5"
+  },
+  "lint-staged": {
+    "*.ts": [
+      "npx oxlint --fix"
+    ],
+    "*.md": [
+      "npx markdownlint-cli --fix"
+    ]
+  }
 }

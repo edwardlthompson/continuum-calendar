@@ -156,7 +156,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "22.24.0"
           cache: npm
           cache-dependency-path: |
             examples/web/package-lock.json
@@ -256,7 +256,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "22.24.0"
           cache: npm
           cache-dependency-path: examples/web/package-lock.json
       - run: npm ci
@@ -331,7 +331,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "22.24.0"
           cache: npm
           cache-dependency-path: examples/node/package-lock.json
       - run: npm ci
@@ -682,7 +682,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.22"
+          go-version: "1.27.5"
           cache-dependency-path: examples/go/go.mod
       - run: go mod tidy
       - run: go vet ./...
@@ -713,6 +713,24 @@ jobs:
       - name: Cross-stack sanitizer fixtures
         run: bash scripts/check-sanitize-fixtures.sh
 
+  verify:
+    name: Verify (typecheck + lint + test)
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22.24.0"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/desktop/package-lock.json
+      - run: npm ci
+      - run: npm run verify
+
   ci-ok:
     name: CI
     runs-on: ubuntu-latest
@@ -723,6 +741,7 @@ jobs:
       - upgrade-simulation-windows
       - validate-bootstrap
       - sanitize-fixtures
+      - verify
     steps:
       - name: Require core CI jobs
         env:

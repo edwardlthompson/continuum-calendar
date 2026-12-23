@@ -5,6 +5,8 @@ import { OPEN_MARK_SVG, SPLASH_MARK_SVG } from './markSvgs.ts'
 test('Open and splash marks export without external URLs', () => {
   assert.match(OPEN_MARK_SVG, /<svg/)
   assert.match(SPLASH_MARK_SVG, /<svg/)
-  assert.doesNotMatch(OPEN_MARK_SVG, /https?:\/\//)
-  assert.doesNotMatch(SPLASH_MARK_SVG, /https?:\/\//)
+  // Strip the required xmlns namespace before checking for other URLs
+  const stripNs = (s: string) => s.replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g, '')
+  assert.doesNotMatch(stripNs(OPEN_MARK_SVG), /https?:\/\//)
+  assert.doesNotMatch(stripNs(SPLASH_MARK_SVG), /https?:\/\//)
 })

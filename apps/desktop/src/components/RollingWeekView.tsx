@@ -1,5 +1,4 @@
-import { useMemo, useRef } from 'react'
-import { useEffect } from 'react'
+import { useState, useMemo, useRef, useEffect } from 'react'
 import FullCalendar from '@fullcalendar/react'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import dayGridPlugin from '@fullcalendar/daygrid'
@@ -13,6 +12,7 @@ import {
   type WeekHourDisplay,
 } from '@continuum/shared'
 import { fullCalendarTimeFormats } from '../utils/timeFormat'
+import { mapProviderUrl } from '../lib/mapProviders'
 import {
   fullDaySlotWindow,
   isGridEventEditable,
@@ -70,6 +70,8 @@ export function RollingWeekView({
   focusScrollTime,
   onShiftDays,
 }: RollingWeekViewProps) {
+  const [hideWeekends, setHideWeekends] = useState(false)
+  const [tempTimeZone, setTempTimeZone] = useState<'local' | string>('local')
   const calendarRef = useRef<FullCalendar>(null)
   const onShiftDaysRef = useRef(onShiftDays)
   onShiftDaysRef.current = onShiftDays
@@ -116,7 +118,7 @@ export function RollingWeekView({
           editable,
           startEditable: editable,
           durationEditable: editable,
-          extendedProps: { conflict: Boolean(conflict) },
+          extendedProps: { conflict: Boolean(conflict), location: e.location },
         }
       }),
     [events, redactTitles, conflictIds, colorByCal, calendars, moveBusy],
@@ -172,7 +174,19 @@ export function RollingWeekView({
   }
 
   function renderEventContent(arg: EventContentArg) {
+    const event = arg.event
     const conflict = Boolean(arg.event.extendedProps.conflict)
+    const location = arg.event.extendedProps.location
+
+    const start = new Date(event.start)
+    const now = new Date()
+    const diffMs = start.getTime() - now.getTime()
+    let countdown = null
+    if (diffMs > 0 && diffMs < 3600000) {
+      const diffMins = Math.round(diffMs / 60000)
+      countdown = `starts in ${diffMins}m`
+    }
+
     return (
       <div className="fc-event-main-frame flex h-full min-h-0 items-start gap-0.5 overflow-hidden px-0.5">
         {conflict ? (
@@ -188,9 +202,21 @@ export function RollingWeekView({
           <div className="fc-event-title fc-sticky-title truncate text-xs font-medium">
             {arg.event.title}
           </div>
-          {arg.timeText ? (
-            <div className="fc-event-time truncate text-[10px] opacity-90">{arg.timeText}</div>
-          ) : null}
+          <div className="flex items-center gap-1 truncate text-[10px] opacity-90">
+            {arg.timeText ? <div>{arg.timeText}</div> : null}
+            {countdown && <div className="text-blue-500 font-bold">{countdown}</div>}
+            {location && (
+              <a
+                href={mapProviderUrl('osm', { query: location })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:underline"
+                title={`Open ${location} in maps`}
+              >
+                📍
+              </a>
+            )}
+          </div>
         </div>
       </div>
     )
@@ -225,6 +251,37 @@ export function RollingWeekView({
         scrollMode ? 'cc-week-scroll' : 'cc-week-fit24'
       }`}
     >
+      <div className="flex items-center justify-between mb-2 gap-2">
+        <div className="flex items-center gap-2">
+          <label className="flex items-center gap-1 text-xs opacity-70 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={hideWeekends}
+              onChange={(e) => setHideWeekends(e.target.checked)}
+              className="rounded border-gray-300"
+            />
+            Hide Weekends
+          </label>
+          <select
+            value={tempTimeZone}
+            onChange={(e) => setTempTimeZone(e.target.value)}
+            className="text-xs rounded border border-[var(--cc-border)] bg-transparent p-0.5 opacity-70"
+          >
+            <option value="local">Local Time</option>
+            <option value="UTC">UTC</option>
+            <option value="America/New_York">New York (EST/EDT)</option>
+            <option value="America/Los_Angeles">Los Angeles (PST/PDT)</option>
+            <option value="America/Chicago">Chicago (CST/CDT)</option>
+            <option value="Europe/London">London (GMT/BST)</option>
+            <option value="Europe/Paris">Paris (CET/CEST)</option>
+            <option value="Europe/Berlin">Berlin (CET/CEST)</option>
+            <option value="Asia/Tokyo">Tokyo (JST)</option>
+            <option value="Asia/Kolkata">Mumbai (IST)</option>
+            <option value="Asia/Shanghai">Shanghai (CST)</option>
+            <option value="Australia/Sydney">Sydney (AEST/AEDT)</option>
+          </select>
+        </div>
+      </div>
       <FullCalendar
         key={`${today.toISOString()}-${use24HourFormat}-${firstDayOfWeek}-${weeklyViewDays}-${weekHourDisplay}-${slotWindow.slotMinTime}-${slotWindow.slotMaxTime}-${slotDuration}`}
         ref={calendarRef}
@@ -233,7 +290,7 @@ export function RollingWeekView({
         headerToolbar={
           calendarView === 'rollingWeek'
             ? { left: 'prevDay', center: 'title', right: 'nextDay' }
-            : { left: '', center: 'title', right: '' }
+            : { left: 'prev', center: 'title', right: 'next' }
         }
         customButtons={calendarView === 'rollingWeek' ? weekNavButtons : undefined}
         buttonText={{
@@ -258,7 +315,8 @@ export function RollingWeekView({
         initialDate={focusDate || today}
         firstDay={firstDayOfWeek}
         nowIndicator
-        weekends
+        weekends={!hideWeekends}
+        timeZone={tempTimeZone}
         allDaySlot
         slotMinTime={slotWindow.slotMinTime}
         slotMaxTime={slotWindow.slotMaxTime}

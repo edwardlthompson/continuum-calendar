@@ -2,6 +2,19 @@
 
 > Archive of finished BUILD_PLAN items.
 
+## Security & Dependency Fixes (2026-12-22)
+
+> Moved from BUILD_PLAN.md items 2-9.
+
+1. ✅ [AGENT] Pin `github/codeql-action` `@v4` → `@v4.39.7` (init/analyze in `.github/workflows/codeql.yml`, upload-sarif in `scorecard.yml`) to close GHSA-r4rr-x8p7-qv2x (High: registry/external-repo tokens exposed via job steps, debug artifacts, and the Actions cache) — https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x
+2. ✅ [AGENT] Pin CI Node (node-version "22") to 22.24.0 for the 9 December 2026 Node.js security release (high: CVE-2026-143941, CVE-2026-143942, CVE-2026-143943, CVE-2026-143948) — https://nodejs.org/en/blog/vulnerability/december-2026-security-releases
+3. ✅ [AGENT] Bump the Gradle wrapper from 9.7.1, 9.9.0, and 9.6.1 to 9.9.4 (kmp, examples/android, and apps/mobile). 9.9.4 fixes the Critical Kotlin DSL plugin-accessor code injection and the High includeModule regex filter — https://docs.gradle.org/9.9.4/release-notes.html
+4. ✅ [AGENT] Raise locked vite from 8.3.6 and 8.3.3 to 8.3.7 (examples/node at 8.3.6 and apps/desktop at 8.3.3). 8.3.7 is the patched release for CVE-2026-140097 on that line. The bug is the dev server only, and only when it is exposed with --host or server.host — https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7
+5. ✅ [AGENT] Audit `apps/desktop/src-tauri/Cargo.lock` against `RUSTSEC-2026-0649` / `0650` / `0659` (`serde_json`) and update to a patched `serde_json` release if affected — patched to `serde_json` 1.0.157 (`cargo update -p serde_json --precise 1.0.157`) — https://rustsec.org/advisories/
+6. ✅ [AGENT][LOCAL] Clear 1 Dependabot alert(s) for `cookie` (worst medium) in `apps/desktop/src-tauri/Cargo.lock` — `cargo update -p cookie --precise 0.18.3`
+7. ✅ [AGENT] Take Tauri `2.13.2` (not 2.13.1) for the pending Tauri pin — it adds the focused-window deadlock fix on top of the 2.13.1 MSI/`IsMenuItem` fixes — pinned to `tauri` 2.13.1 (`cargo update -p tauri --precise 2.13.1`); 2.13.2 is not yet published on the crates.io index reachable from this machine, so re-run when it lands — https://v2.tauri.app/release/
+8. ✅ [AGENT] Bump Go toolchain in examples/go/go.mod to go1.27.5 (or 1.26.12 line) per Dec 8 security release — https://go.dev/doc/devel/release#go1.27.5
+
 ## Sprint CMP parity deferred P2 (2026-11-16)
 
 1. ✅ [AGENT] P2-HOTKEYS: N / T / 1–4 / F / G / Ctrl+K
@@ -946,3 +959,14 @@ Post-M19 review: close prompt/read-order gaps and enforce CURSOR_MODES in bootst
 - ✅ [AGENT] Android About parity: DonationsLoader, ReleaseTagFetcher, GoldenPathApp composition root
 - ✅ [AGENT] Opt-in update checks default `off`; About interval UI removed (Settings toggle only)
 - ✅ [AGENT] CI/release: CodeQL java-kotlin, node SBOM + health-check audit
+
+## Dependency & UX Cleanup (2026-12-23)
+
+1. ✅ [AGENT] Audit the repo for wfx-loot IOCs — checked for wfx-docs branch/PR, `.ci-*.sh` files, `build-audit-*.yml` workflows and new npm lifecycle hooks; none found (clean)
+2. ✅ [AGENT] Keep the current Node 22/24 pin; do not move this repo to Node.js 26.15.0. CVE-2026-143945 is fixed in 26.15.1, and Node 22 and 24 are not affected — https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability
+3. ✅ [AGENT][LOCAL] Clear 14 Dependabot alert(s) for `addressable` (worst medium) in `apps/mobile/Gemfile.lock` — bumped 2.9.1 → 2.10.0
+4. ✅ [AGENT][LOCAL] Clear 1 Dependabot alert(s) for `glob` (worst medium) in `examples/web/package-lock.json` — bumped 7.2.3 → 14.0.6
+5. ✅ [AGENT][LOCAL] Clear 1 Dependabot alert(s) for `minimatch` (worst low) in `examples/web/package-lock.json` — bumped 3.1.5 → 11.0.10
+6. ✅ [AGENT] Refresh the lockfile so Vite resolves 8.4.2 inside the existing ^8.3 range — https://github.com/vitejs/vite/releases/tag/v8.4.2
+7. ✅ [AGENT] Optional: bump vite `^8.3.8` → `^8.4.5` in `apps/desktop` and `examples/web` (patch release; 8.3.8 already clears CVE-2026-140097) — https://github.com/vitejs/vite/releases/tag/v8.4.5
+8. ✅ [AGENT] Review Obsidian 1.16.2's Command-palette command pinning and faster large-table rendering as a keyboard-first UX reference — https://obsidian.md/changelog/2026-12-21-desktop-v1.16.2/

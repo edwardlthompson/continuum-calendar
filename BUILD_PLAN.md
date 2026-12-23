@@ -1,7 +1,7 @@
 # Build Plan
 
 <!-- remaining-tally -->
-**Remaining:** AGENT 1 · AUTO 0 · HUMAN 1 · ADB 0 · **2 open**
+**Remaining:** AGENT 4 · AUTO 0 · HUMAN 10 · ADB 0 · **14 open**
 <!-- /remaining-tally -->
 
 Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAINING.md](docs/HUMAN_REMAINING.md) · Backlog: [HUMAN_BACKLOG.md](HUMAN_BACKLOG.md)
@@ -24,9 +24,54 @@ Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAININ
 
 ## News inbox (synced)
 
-> Synced daily by News Bot from [docs/NEWS_INBOX.md](docs/NEWS_INBOX.md) (P1/P2 only).
+> Synced daily by News Bot from [docs/NEWS_INBOX.md](docs/NEWS_INBOX.md) (P1/P2 only). Useful items are folded into the plan below; the inbox itself stays append-only.
 
-1. 🔲 [AGENT] Audit the repo for wfx-loot IOCs — scope: check for the wfx-docs branch/PR, .ci-*.sh files, build-audit-*.yml workflows and new npm lifecycle hooks, since the campaign steals CI secrets and Cursor credentials (news P1, 2026-11-14) https://blog.gitguardian.com/wfx-loot-a-ci-secret-stealer-pushed-with-stolen-github-credentials/
+## Security & Dependencies (P1)
+
+> Critical security fixes and dependency updates requiring immediate attention. Do these first.
+
+> ✅ Items 2-9 (CodeQL pin, Node 22.24.0 pin, Gradle 9.9.4, Vite 8.3.7, serde_json audit, cookie bump, Tauri 2.13.1, Go toolchain) archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md).
+
+## Dependencies (P2)
+
+> Important but non-critical dependency updates.
+
+### Node.js Version Guardrail
+
+3. ⏸ [AGENT] Smoke the Android app on Android 18 Beta 2 (API 38, build DP21.261204.009). Beta 2 is mostly fixes. Check background-service memory, main-thread MessageQueue assumptions, and share or capture intents that rely on an implicit URI grant — https://developer.android.com/about/versions/18/release-notes
+
+### Node.js Version Guardrail
+
+## Dependency Hygiene (P2)
+
+> Agent-fixable Dependabot alerts; non-critical. Bump the lockfile locally, confirm the project test command passes, and the alert clears once the change merges.
+
+## Feature Enhancements (P3)
+
+> Nice-to-have features and improvements. Ship after P1/P2 work.
+
+9. ✅ [AGENT] Add relative countdown indicators for upcoming events, one-tap open-location in preferred maps app, and a hide-weekends view toggle inspired by Proton Calendar's offline-first UX — https://proton.me/calendar
+10. ✅ [AGENT] Evaluate exposing local read/create agenda intents via Android 17 `AppFunctions` so on-device assistants can query Continuum Calendar without cloud relays — https://android-developers.googleblog.com/
+11. ✅ [AGENT] Add a temporary time-zone view that does not change the calendar's saved zone — https://workspaceupdates.googleblog.com/2026/12/
+
+## Human Actions Required
+
+> Items requiring your review, merge decision, or GitHub configuration.
+
+### GitHub PR Reviews (Dependabot)
+
+14. 🔲 [HUMAN] Review, then merge or close PR #119 (`dependabot/npm_and_yarn/examples/web/multi-f72a9a7814`): chore(deps): Bump glob and @lhci/cli in /examples/web
+15. 🔲 [HUMAN] Review, then merge or close PR #118 (`dependabot/gradle/examples/android/android-dependencies-177a83fcf5`): chore(deps): Bump the android-dependencies group across 1 directory with 4 updates
+16. 🔲 [HUMAN] Review, then merge or close PR #117 (`dependabot/npm_and_yarn/examples/web/web-dependencies-da01b29a69`): chore(deps-dev): Bump the web-dependencies group across 1 directory with 7 updates
+17. 🔲 [HUMAN] Review, then merge or close PR #116 (`dependabot/npm_and_yarn/examples/web/minimatch-11.0.10`): chore(deps): Bump minimatch from 11.0.8 to 11.0.10 in /examples/web
+18. 🔲 [HUMAN] Review, then merge or close PR #115 (`dependabot/npm_and_yarn/examples/node/node-dependencies-c35592b96f`): chore(deps): Bump the node-dependencies group across 1 directory with 8 updates
+19. 🔲 [HUMAN] Review, then merge or close PR #113 (`dependabot/github_actions/github-actions-bd4092012c`): chore(deps): Bump the github-actions group across 1 directory with 4 updates
+20. 🔲 [HUMAN] Review, then merge or close PR #111 (`dependabot/bundler/apps/mobile/addressable-2.10.0`): chore(deps): Bump addressable from 2.9.1 to 2.10.0 in /apps/mobile
+21. 🔲 [HUMAN] Review, then merge or close PR #110 (`dependabot/cargo/apps/desktop/src-tauri/cookie-0.18.3`): chore(deps): Bump cookie from 0.18.2 to 0.18.3 in /apps/desktop/src-tauri
+
+### Repository Maintenance
+
+22. 🔲 [HUMAN] If this GitHub repository had no push, tag, or other activity in the past year, restore the archived Dependabot alerts or push so scanning stays on — https://github.blog/changelog/2026-12-08-dependabot-alerts-on-inactive-repos-on-github-com-move-to-cold-storage-ga/
 
 ## AUTO
 

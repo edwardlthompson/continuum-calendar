@@ -14,6 +14,7 @@
     "test": "node --experimental-strip-types --test src/agenda.test.ts src/agendaFold.test.ts src/conflicts.test.ts src/localEvents.test.ts src/recurrence.test.ts"
   },
   "devDependencies": {
+    "@types/node": "^24.19.2",
     "typescript": "^5.9.3"
   }
 }
