@@ -5,3 +5,6 @@ export { SyncLog } from './log';
 export { DriveClient, type DriveFileRef, type DriveChangesResponse } from './driveClient';
 export { eventFilePath, splitEvents, migrateToPerEvent, type EventFile, type MigrationResult } from './eventStore';
 export { conflictSafeWrite, type WriteResult } from './conflictWrite';
+export { encryptPayload, decryptPayload, deriveKey, generateSalt, generateNonce, type EncryptedEnvelope } from './crypto';
+export { encryptRecord, decryptRecord, type EncryptedRecord } from './encryption';
+export { migrateToEncrypted, type MigrationProgress } from './migration';
