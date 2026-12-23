@@ -1,7 +1,7 @@
 # Build Plan
 
 <!-- remaining-tally -->
-**Remaining:** AGENT 4 · AUTO 0 · HUMAN 10 · ADB 0 · **14 open**
+**Remaining:** AGENT 7 · AUTO 0 · HUMAN 10 · ADB 0 · **17 open**
 <!-- /remaining-tally -->
 
 Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAINING.md](docs/HUMAN_REMAINING.md) · Backlog: [HUMAN_BACKLOG.md](HUMAN_BACKLOG.md)
@@ -54,6 +54,15 @@ Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAININ
 10. ✅ [AGENT] Evaluate exposing local read/create agenda intents via Android 17 `AppFunctions` so on-device assistants can query Continuum Calendar without cloud relays — https://android-developers.googleblog.com/
 11. ✅ [AGENT] Add a temporary time-zone view that does not change the calendar's saved zone — https://workspaceupdates.googleblog.com/2026/12/
 
+### News Bot To-Dos (folded from NEWS_INBOX.md)
+
+12. 🔲 [AGENT] Offer a lock-screen shortcut for today's agenda (or add-event), now that Android 18 lets users pin any app shortcut to the lock screen — https://www.droid-life.com/2026/12/18/android-18-lets-your-lock-screen-become-an-app-machine/
+13. 🔲 [AGENT] Optional: bump vite `^8.3.8` → `^8.4.5` in `apps/desktop` and `examples/web` (patch release, no advisory; 8.3.8 already clears CVE-2026-140097) — https://github.com/vitejs/vite/releases/tag/v8.4.5
+14. 🔲 [AGENT] Evaluate pnpm 13 Alpha migration path (global virtual store, v13 lockfile format) — https://github.com/pnpm/pnpm/releases/tag/v13.0.0-alpha.0
+15. 🔲 [AGENT] Take Tauri `2.13.2` (not 2.13.1) when landing the pending Tauri pin — adds focused-window deadlock fix on top of 2.13.1 MSI/`IsMenuItem` fixes — https://v2.tauri.app/release/
+16. 🔲 [HUMAN] Evaluate Thunderbird 162's Microsoft Graph support for calendar sync connector planning — https://www.thunderbird.net/en-US/thunderbird/162.0/releasenotes/
+17. 🔲 [AGENT] Do not move this repo to Node.js 26.15.0. CVE-2026-143945 is fixed in 26.15.1, and Node 22 and 24 are not affected. Keep the current 22/24 pin — https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability
+
 ## Human Actions Required
 
 > Items requiring your review, merge decision, or GitHub configuration.
@@ -69,9 +78,17 @@ Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAININ
 20. 🔲 [HUMAN] Review, then merge or close PR #111 (`dependabot/bundler/apps/mobile/addressable-2.10.0`): chore(deps): Bump addressable from 2.9.1 to 2.10.0 in /apps/mobile
 21. 🔲 [HUMAN] Review, then merge or close PR #110 (`dependabot/cargo/apps/desktop/src-tauri/cookie-0.18.3`): chore(deps): Bump cookie from 0.18.2 to 0.18.3 in /apps/desktop/src-tauri
 
+### Google OAuth Verification
+
+22. 🔲 [HUMAN] Complete Google OAuth CASA Tier 2 verification: fill in privacy policy URL and homepage URL in `docs/GOOGLE_VERIFICATION.md`, record a demo video covering calendar.events and drive.appdata scopes, and submit for review — see `docs/GOOGLE_VERIFICATION.md` for the checklist and BYO client ID instructions for testers
+
 ### Repository Maintenance
 
-22. 🔲 [HUMAN] If this GitHub repository had no push, tag, or other activity in the past year, restore the archived Dependabot alerts or push so scanning stays on — https://github.blog/changelog/2026-12-08-dependabot-alerts-on-inactive-repos-on-github-com-move-to-cold-storage-ga/
+23. 🔲 [HUMAN] If this GitHub repository had no push, tag, or other activity in the past year, restore the archived Dependabot alerts or push so scanning stays on — https://github.blog/changelog/2026-12-08-dependabot-alerts-on-inactive-repos-on-github-com-move-to-cold-storage-ga/
+
+### Repository Maintenance
+
+24. 🔲 [HUMAN] If this GitHub repository had no push, tag, or other activity in the past year, restore the archived Dependabot alerts or push so scanning stays on — https://github.blog/changelog/2026-12-08-dependabot-alerts-on-inactive-repos-on-github-com-move-to-cold-storage-ga/
 
 ## AUTO
 
