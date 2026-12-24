@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static shortcuts for Android 18+ lock-screen pinning.
+     Users can long-press any of these and pin to the lock screen.
+     https://developer.android.com/about/versions/18/features#lock-screen-shortcuts -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:shortcutId="today_agenda"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_event"
+        android:shortcutShortLabel="@string/today_agenda"
+        android:shortcutLongLabel="@string/today_agenda_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="org.fossify.calendar"
+            android:targetClass=".activities.SplashActivity" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="new_event_quick"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_event"
+        android:shortcutShortLabel="@string/new_event"
+        android:shortcutLongLabel="@string/new_event_long">
+        <intent
+            android:action="org.fossify.calendar.NEW_EVENT"
+            android:targetPackage="org.fossify.calendar"
+            android:targetClass=".activities.SplashActivity" />
+    </shortcut>
+
+</shortcuts>

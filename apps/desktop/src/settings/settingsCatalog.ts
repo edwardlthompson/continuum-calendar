@@ -6,6 +6,7 @@ export type SettingsCategoryId =
   | 'scheduling'
   | 'window'
   | 'files'
+  | 'about'
 
 export type SettingsCategory = {
   id: SettingsCategoryId
@@ -82,6 +83,12 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
       'default calendar',
       'webcal',
     ],
+  },
+  {
+    id: 'about',
+    title: 'About',
+    blurb: 'Version, credits, updates',
+    keywords: ['version', 'about', 'update', 'github', 'donate', 'sponsor'],
   },
 ]
 

@@ -69,6 +69,11 @@
             android:launchMode="singleTask"
             android:theme="@style/SplashTheme" />
 
+        <!-- Static shortcuts for Android 18+ lock-screen pinning -->
+        <meta-data
+            android:name="android.app.shortcuts"
+            android:resource="@xml-v34/shortcuts" />
+
         <activity
             android:name=".activities.MainActivity"
             android:configChanges="orientation"

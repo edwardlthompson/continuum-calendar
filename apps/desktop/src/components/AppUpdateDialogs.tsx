@@ -1,6 +1,7 @@
 export function UpdateAvailableDialog(props: {
   version: string
   onLater: () => void
+  onIgnore: () => void
   onInstall: () => void
 }) {
   return (
@@ -21,6 +22,9 @@ export function UpdateAvailableDialog(props: {
         <div className="flex flex-wrap justify-end gap-2 pt-1">
           <button type="button" className="rounded px-3 py-1.5 text-sm" onClick={props.onLater}>
             Later
+          </button>
+          <button type="button" className="rounded px-3 py-1.5 text-sm" onClick={props.onIgnore}>
+            Ignore
           </button>
           <button
             type="button"

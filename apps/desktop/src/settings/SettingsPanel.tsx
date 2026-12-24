@@ -5,6 +5,7 @@ import { SettingsCalendar } from './SettingsCalendar'
 import { SettingsReminders, SettingsScheduling } from './SettingsAlerts'
 import { SettingsWindow } from './SettingsWindow'
 import { SettingsData } from './SettingsData'
+import { SettingsAbout } from './SettingsAbout'
 import {
   SETTINGS_CATEGORIES,
   categoryVisible,
@@ -30,6 +31,8 @@ function SectionBody(props: { id: SettingsCategoryId; form: SettingsFormModel; q
       return <SettingsWindow {...p} />
     case 'files':
       return <SettingsData {...p} />
+    case 'about':
+      return <SettingsAbout {...p} />
   }
 }
 

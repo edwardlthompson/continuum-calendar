@@ -125,6 +125,7 @@ import { VENMO_DONATE_URL } from './about/donate'
 import { openExternal } from './about/openExternal'
 import { decideLaunchPrompt, type LaunchPrompt } from './about/runAppUpdates'
 import { markUpdateChecked, markVersionSeen } from './about/updatePrefs'
+import { planUpdateAction, type UpdateAction } from './about/updateActions'
 import { DonateNudgeDialog, UpdateAvailableDialog } from './components/AppUpdateDialogs'
 import { AuthReconnectBanner } from './components/AuthReconnectBanner'
 import { CalendarToolbar, type MainView } from './components/CalendarToolbar'
@@ -229,6 +230,18 @@ export default function App() {
   const [hideConflictBanner, setHideConflictBanner] = useState(false)
   const [launchPrompt, setLaunchPrompt] = useState<LaunchPrompt | null>(null)
   const installedVersionRef = useRef('1.0.0')
+  const applyUpdateAction = (
+    prompt: Extract<LaunchPrompt, { kind: 'update' }>,
+    action: UpdateAction,
+  ) => {
+    const plan = planUpdateAction(action, prompt.version, Date.now())
+    markUpdateChecked(plan.checkedAt, plan.dismissVersion)
+    if (plan.invokeDismiss && plan.dismissVersion) {
+      void invoke('dismiss_update', { version: plan.dismissVersion }).catch(() => {})
+    }
+    if (plan.openUrl) void openExternal(prompt.url)
+    setLaunchPrompt(null)
+  }
 
   const [syncInfo, setSyncInfo] = useState(getSyncStatus())
   const [syncing, setSyncing] = useState(false)
@@ -1838,15 +1851,9 @@ export default function App() {
       {launchPrompt?.kind === 'update' ? (
         <UpdateAvailableDialog
           version={launchPrompt.version}
-          onLater={() => {
-            markUpdateChecked(Date.now(), launchPrompt.version)
-            setLaunchPrompt(null)
-          }}
-          onInstall={() => {
-            markUpdateChecked(Date.now(), launchPrompt.version)
-            void openExternal(launchPrompt.url)
-            setLaunchPrompt(null)
-          }}
+          onLater={() => applyUpdateAction(launchPrompt, 'later')}
+          onIgnore={() => applyUpdateAction(launchPrompt, 'ignore')}
+          onInstall={() => applyUpdateAction(launchPrompt, 'install')}
         />
       ) : null}
 

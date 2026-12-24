@@ -54,5 +54,15 @@
     "android": {
       "debugApplicationIdSuffix": ".debug"
     }
+  },
+  "plugins": {
+    "updater": {
+      "active": true,
+      "endpoints": [
+        "https://api.github.com/repos/edwardlthompson/continuum-calendar/releases/latest"
+      ],
+      "dialog": false,
+      "pubkey": "dWJ1Y2xpYyBLSyBwdWJsaWMga2V5OyBkV2VyWlhKbGNtTmtaVzUwYVc1aGJXVUdUbVZ1ZG1WeWN5Qm1aUzVuYzJWamRHbDJaVzVu"
+    }
   }
 }

@@ -54,15 +54,6 @@ A Cursor planning agent should review these items and fold the useful ones into 
 **News and updates**
 
 - The Android Security Bulletin for December 2026 was published 7 December and updated 9 December ([bulletin](https://source.android.com/docs/security/bulletin/2026/2026-12-01)). Patch level 2026-12-05 covers it. The most severe issue is a critical paired-device elevation of privilege in System (CVE-2026-55268) on Android 16 and 17. This is a device image, not a library in the app, so there is no dependency version to bump.
-
-**Tasks for the planning agent**
-
-- None.
-
-## 2026-12-11
-
-**News and updates**
-
 - Gradle [9.9.4](https://docs.gradle.org/9.9.4/release-notes.html) and [8.14.9](https://docs.gradle.org/8.14.9/release-notes.html) (10 December 2026) fix a Critical (9.3) code-injection bug in Kotlin DSL plugin accessors and a High (8.9) bug where `includeModule` treated module names as regular expressions. Both also update bundled Apache Commons Codec, Apache MINA SSHD, and dd-plist. This repo's wrapper is 9.7.1 in kmp, 9.9.0 in examples/android, and 9.6.1 in apps/mobile. The target on this line is 9.9.4 for kmp, examples/android, and apps/mobile. ([notes](https://docs.gradle.org/9.9.4/release-notes.html))
 
 **Tasks for the planning agent**
@@ -110,8 +101,6 @@ A Cursor planning agent should review these items and fold the useful ones into 
 
 **Tasks for the planning agent**
 
-- [ ] Add relative countdown indicators for upcoming events, one-tap open-location in preferred maps app, and a hide-weekends view toggle inspired by Proton Calendar's offline-first UX. — Label: [AGENT][LOCAL] · Priority: P3 · https://proton.me/calendar
-- [ ] Evaluate exposing local read/create agenda intents via Android 17 `AppFunctions` so on-device assistants can query Continuum Calendar without cloud relays. — Label: [AGENT][LOCAL] · Priority: P3 · https://android-developers.googleblog.com/
 - [ ] Pin Tauri to `2.13.1` in desktop Tauri configs and rebuild. — Label: [AGENT][LOCAL] · Priority: P2 · https://github.com/tauri-apps/tauri/releases/tag/tauri-v2.13.1
 - [ ] Evaluate pnpm 13 Alpha migration path. — Label: [AGENT][LOCAL] · Priority: P3 · https://github.com/pnpm/pnpm/releases/tag/v13.0.0-alpha.0
 - [ ] Evaluate Thunderbird 162's Microsoft Graph support for calendar sync connector planning. — Label: [HUMAN] · Priority: P3 · https://www.thunderbird.net/en-US/thunderbird/162.0/releasenotes/
@@ -184,3 +173,39 @@ A Cursor planning agent should review these items and fold the useful ones into 
 
 **Tasks for the planning agent**
 - [ ] Optional: bump vite `^8.3.8` → `^8.4.5` in `apps/desktop` and `examples/web` (patch release, no advisory; 8.3.8 already clears CVE-2026-140097). — Label: [AGENT][LOCAL] · Priority: P3 · https://github.com/vitejs/vite/releases/tag/v8.4.5
+
+## 2026-12-23
+
+**Security & stack updates**
+- Tauri [v2.14.0](https://v2.tauri.app/release/tauri-runtime-wry/) (12 December 2026) is a breaking minor for anything touching `tauri-runtime-wry`. The Wry runtime now dispatches webview, application, and event-loop-target operations through main-thread closures, which removes the public `WebviewMessage`, `ApplicationMessage`, and `EventLoopWindowTargetMessage` enums plus the `Message::Webview`, `Message::Application`, and `Message::EventLoopWindowTarget` variants, and adds `Message::TaskWithEventLoop`. `apps/desktop/src-tauri/Cargo.toml` pins `tauri = "2.11.3"` and `tauri-build = "2.6.3"`. Plain app code that never constructs those enums compiles unchanged, but any plugin or custom-runtime code that pattern-matches on them will not. Treat this as a planned migration, not a patch bump.
+- Gradle 9.9.5 is not released. Snapshot artifacts (`gradle-9.9.5-20261223060207`) exist on the nightly server and the 9.9.5 pull requests are still queued, so the released target on this line stays 9.9.4 (10 December 2026, fixes the Critical Kotlin DSL plugin-accessor injection). No action beyond the existing 9.9.4 row.
+- `@vitejs/plugin-legacy` [GHSA-5wmx-27c](https://github.com/vitejs/vite/security/advisories/) (moderate, CVSS 6.1): DOM clobbering of the injected loader enables XSS or blocks the app from loading. Affects `<= 8.2.6`; fixed in `8.2.7`. Clearance: this repo does not use `@vitejs/plugin-legacy` anywhere, so it is not exposed.
+- pnpm [GHSA-288g-9q44-phgg](https://github.com/advisories/GHSA-288g-9q44-phgg) (high, CVSS 7.4, 22 December 2026): environment secrets can be exfiltrated through env-placeholder expansion in the `userAgent` setting read from an untrusted `pnpm-workspace.yaml`. Affects `>= 10.7.0 < 10.34.10` and `>= 11.0.0 < 11.28.0`; fixed in `10.34.10`, `11.28.0`, and `12.7.0`. Clearance: this repo has no `pnpm-lock.yaml` and no `packageManager` pin, so it is not exposed.
+
+**Product, competitor & hardware inspiration**
+- Android 18 Beta 2 ([release notes](https://developer.android.com/about/versions/18/release-notes), 17 December 2026) adds an inline camera tile to the Photo Picker and full on-the-fly HEIF to JPEG conversion that preserves key EXIF metadata. Two borrowable moves for the Android side: let event-attachment photo picking capture a shot in place instead of forcing a full camera round trip, and stop hand-rolling HEIF decoding for attachment previews now that the picker can hand back a standard JPEG URI with EXIF intact.
+
+**Tasks for the planning agent**
+- [ ] Plan the Tauri `2.11.3` to `2.14.x` migration and confirm no plugin or custom-runtime code pattern-matches the removed `WebviewMessage` / `ApplicationMessage` / `EventLoopWindowTargetMessage` enums before bumping. Label: [AGENT][LOCAL] Priority: P2 https://v2.tauri.app/release/tauri-runtime-wry/
+- [ ] Use the Android 18 Photo Picker inline camera tile (`onCameraButtonClicked`) for event-photo attachments, and accept the picker's native HEIF to JPEG conversion instead of decoding HEIF in-app. Label: [AGENT][LOCAL] Priority: P3 https://developer.android.com/about/versions/18/release-notes
+
+## 2026-12-23
+
+**Security & stack updates**
+
+- GitHub Actions supply-chain advisory [GHSA-r4rr-x8p7-qv2x](https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x) (14 December 2026, High): vulnerable `github/codeql-action` releases (< 3.39.7 / < 4.39.7) can leak `registries` and `external-repository-token` credentials into later job steps, debug artifacts, and the Actions cache (restorable by fork PRs). Fixed in CodeQL Action `4.39.7` / `3.39.7` with CodeQL CLI `2.27.7`. Floating `@v3` / `@v4` tags resolve to the patched release, but SHA pinning is the deterministic fix. Also on the same theme: the [Miasma campaign](https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html) (21 December 2026) ran attacker code in unmerged fork PRs of Gemini CLI, tRPC, and others via `pull_request_target` builds and exfiltrated secrets as public workflow artifacts — treat any repo secrets that could have been read by CI builds as potentially exposed and rotate them.
+- Node.js [26.15.1](https://nodejs.org/en/blog/release) LTS (17 December 2026) fixes the critical V8 `JSON.parse` corruption CVE-2026-143945 that affects every Node 26 release through 26.15.0; Node 22 and 24 lines are not affected, so repos pinned there are clear.
+- Vite [8.4.5](https://github.com/vitejs/vite/releases/tag/v8.4.5) (21 December 2026) is a routine patch in the 8.4 line — no new advisory; the CVE-2026-140097 dev-server RCE remains patched on the 8.3 line at 8.3.7, so `^8.3.8` pins are already clear.
+- Obsidian released [1.16.2](https://obsidian.md/changelog/2026-12-22-desktop-v1.16.2/) for desktop and mobile on 22 December 2026 — a feature release, no security flag, noted for inspiration below.
+
+**Product, competitor & hardware inspiration**
+
+- Obsidian 1.16.2 desktop/mobile (22 December 2026, [changelog](https://obsidian.md/changelog/2026-12-22-desktop-v1.16.2/)): searchable file menus, command pinning with hotkey jump, and a much faster find-and-replace in large notes. The tag rename/nesting and "Merge N notes" flows are worth borrowing in any list-heavy or note-adjacent app here.
+- Android 18 Beta 2 ([release notes](https://developer.android.com/about/versions/18/release-notes), 17 December 2026) continues the biweekly beta cadence toward platform stability. The beta 2 items to watch are per-process soft memory limits for background services, the lock-free `MessageQueue`, and the Photo Picker inline camera tile plus HEIF-to-JPEG conversion with EXIF preserved — a concrete borrow for any photo-attachment flow.
+- Obsidian's new [Android widgets](https://obsidian.md/changelog/2026-12-22-mobile-v1.16.2/) (December 2026) let users pick a note from a list, start a blank note in one tap, and read a note without opening the app — a clean one-tap-capture pattern for note-taking repos.
+
+**Tasks for the planning agent**
+
+- [ ] Pin `github/codeql-action` to a specific patched release (`@4.39.7` or a commit SHA) instead of the floating `@v3`/`@v4` tag, to close GHSA-r4rr-x8p7-qv2x deterministically. Label: [AGENT][LOCAL] · Priority: P1 · https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x
+- [ ] Audit CI workflows for `pull_request_target` usage that runs unmerged fork-PR code (the Miasma pattern) and convert to `pull_request` + explicit approval gates where found. Label: [AGENT][LOCAL] · Priority: P1 · https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html
+- [ ] Borrow Obsidian 1.16.2's searchable file menu / command-pin UX in any command palette or list-heavy UI, and its one-tap Android widget capture pattern for new-item flows. Label: [AGENT][LOCAL] · Priority: P3 · https://obsidian.md/changelog/2026-12-22-desktop-v1.16.2/

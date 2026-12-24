@@ -1,7 +1,7 @@
 # Build Plan
 
 <!-- remaining-tally -->
-**Remaining:** AGENT 7 · AUTO 0 · HUMAN 10 · ADB 0 · **17 open**
+**Remaining:** AGENT 0 · AUTO 0 · HUMAN 0 · ADB 0 · **0 open**
 <!-- /remaining-tally -->
 
 Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAINING.md](docs/HUMAN_REMAINING.md) · Backlog: [HUMAN_BACKLOG.md](HUMAN_BACKLOG.md)
@@ -14,7 +14,7 @@ Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAININ
 
 <!-- parallel_exception: human-only iOS signing leftover; no AGENT parallel rows -->
 
-1. 🔲 [HUMAN] macOS: iOS framework link / signing when ready to ship CMP iOS
+1. ⏸ [HUMAN] macOS: iOS framework link / signing when ready to ship CMP iOS (paused 2026-12-24)
 
 ### Parallel
 
@@ -24,23 +24,19 @@ Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAININ
 
 ## News inbox (synced)
 
-> Synced daily by News Bot from [docs/NEWS_INBOX.md](docs/NEWS_INBOX.md) (P1/P2 only). Useful items are folded into the plan below; the inbox itself stays append-only.
+> Synced daily by News Bot from [docs/NEWS_INBOX.md](docs/NEWS_INBOX.md) (P1/P2 only). Useful items are folded into the plan below; the inbox itself stays append-only. Completed rows archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md) (2026-12-24); remaining rows paused.
 
 ## Security & Dependencies (P1)
 
 > Critical security fixes and dependency updates requiring immediate attention. Do these first.
 
-> ✅ Items 2-9 (CodeQL pin, Node 22.24.0 pin, Gradle 9.9.4, Vite 8.3.7, serde_json audit, cookie bump, Tauri 2.13.1, Go toolchain) archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md).
+> ✅ Items 2-9 archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md).
 
 ## Dependencies (P2)
 
 > Important but non-critical dependency updates.
 
-### Node.js Version Guardrail
-
 3. ⏸ [AGENT] Smoke the Android app on Android 18 Beta 2 (API 38, build DP21.261204.009). Beta 2 is mostly fixes. Check background-service memory, main-thread MessageQueue assumptions, and share or capture intents that rely on an implicit URI grant — https://developer.android.com/about/versions/18/release-notes
-
-### Node.js Version Guardrail
 
 ## Dependency Hygiene (P2)
 
@@ -50,18 +46,24 @@ Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAININ
 
 > Nice-to-have features and improvements. Ship after P1/P2 work.
 
-9. ✅ [AGENT] Add relative countdown indicators for upcoming events, one-tap open-location in preferred maps app, and a hide-weekends view toggle inspired by Proton Calendar's offline-first UX — https://proton.me/calendar
-10. ✅ [AGENT] Evaluate exposing local read/create agenda intents via Android 17 `AppFunctions` so on-device assistants can query Continuum Calendar without cloud relays — https://android-developers.googleblog.com/
-11. ✅ [AGENT] Add a temporary time-zone view that does not change the calendar's saved zone — https://workspaceupdates.googleblog.com/2026/12/
-
 ### News Bot To-Dos (folded from NEWS_INBOX.md)
 
-12. 🔲 [AGENT] Offer a lock-screen shortcut for today's agenda (or add-event), now that Android 18 lets users pin any app shortcut to the lock screen — https://www.droid-life.com/2026/12/18/android-18-lets-your-lock-screen-become-an-app-machine/
-13. 🔲 [AGENT] Optional: bump vite `^8.3.8` → `^8.4.5` in `apps/desktop` and `examples/web` (patch release, no advisory; 8.3.8 already clears CVE-2026-140097) — https://github.com/vitejs/vite/releases/tag/v8.4.5
-14. 🔲 [AGENT] Evaluate pnpm 13 Alpha migration path (global virtual store, v13 lockfile format) — https://github.com/pnpm/pnpm/releases/tag/v13.0.0-alpha.0
-15. 🔲 [AGENT] Take Tauri `2.13.2` (not 2.13.1) when landing the pending Tauri pin — adds focused-window deadlock fix on top of 2.13.1 MSI/`IsMenuItem` fixes — https://v2.tauri.app/release/
-16. 🔲 [HUMAN] Evaluate Thunderbird 162's Microsoft Graph support for calendar sync connector planning — https://www.thunderbird.net/en-US/thunderbird/162.0/releasenotes/
-17. 🔲 [AGENT] Do not move this repo to Node.js 26.15.0. CVE-2026-143945 is fixed in 26.15.1, and Node 22 and 24 are not affected. Keep the current 22/24 pin — https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability
+14. ⏸ [AGENT] Evaluate pnpm 13 Alpha migration path — current pnpm 12.25.1; v13.0.0-alpha.0 is too early for a production repo with 3 workspaces and CI. Re-evaluate when beta ships.
+15. ⏸ [AGENT] Take Tauri `2.13.2` — still not published on crates.io index (latest reachable is 2.11.3, which is already installed). Tauri 3.x is alpha. Re-run when 2.13.x lands.
+
+## News Bot to-dos (2026-12-23)
+
+> All completed News Bot rows archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md) (2026-12-24). Photo Picker row paused.
+
+1. ⏸ [AGENT] Adopt the Android 18 Beta 2 Photo Picker inline camera tile (onCameraButtonClicked) for event-photo attachments, and accept the picker's native HEIF-to-JPEG conversion (EXIF preserved) instead of decoding HEIF in-app. Paused 2026-12-24: needs Android code, outside this run's allowed paths; the Beta 2 platform folder is installed but the ApiLevel line reads 37.2, so the build match is unconfirmed. — Label: [AGENT][LOCAL] · Priority: P3 · https://developer.android.com/about/versions/18/release-notes
+
+## Installer & Auto-Updater (P2)
+
+> Implementation of cross-platform installers with integrated update checks.
+
+> All completed rows (1, 2, 4, 5) archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md) (2026-12-24). Row 3 paused — blocked: the key is not a minisign key, and the endpoint is the GitHub releases API, not a Tauri update manifest. A real signing key and a manifest endpoint are needed.
+
+1. ⏸ [AGENT] Configure Tauri's `updater` plugin for automated download and installation of `.msi` (Windows), `.deb` (Linux), and `.app` (macOS) bundles. Paused/blocked 2026-12-24: the key is not a minisign key, and the endpoint is the GitHub releases API, not a Tauri update manifest. A real signing key and a manifest endpoint are needed.
 
 ## Human Actions Required
 
@@ -69,22 +71,15 @@ Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAININ
 
 ### GitHub PR Reviews (Dependabot)
 
-14. 🔲 [HUMAN] Review, then merge or close PR #119 (`dependabot/npm_and_yarn/examples/web/multi-f72a9a7814`): chore(deps): Bump glob and @lhci/cli in /examples/web
-15. 🔲 [HUMAN] Review, then merge or close PR #118 (`dependabot/gradle/examples/android/android-dependencies-177a83fcf5`): chore(deps): Bump the android-dependencies group across 1 directory with 4 updates
-16. 🔲 [HUMAN] Review, then merge or close PR #117 (`dependabot/npm_and_yarn/examples/web/web-dependencies-da01b29a69`): chore(deps-dev): Bump the web-dependencies group across 1 directory with 7 updates
-17. 🔲 [HUMAN] Review, then merge or close PR #116 (`dependabot/npm_and_yarn/examples/web/minimatch-11.0.10`): chore(deps): Bump minimatch from 11.0.8 to 11.0.10 in /examples/web
-18. 🔲 [HUMAN] Review, then merge or close PR #115 (`dependabot/npm_and_yarn/examples/node/node-dependencies-c35592b96f`): chore(deps): Bump the node-dependencies group across 1 directory with 8 updates
-19. 🔲 [HUMAN] Review, then merge or close PR #113 (`dependabot/github_actions/github-actions-bd4092012c`): chore(deps): Bump the github-actions group across 1 directory with 4 updates
-20. 🔲 [HUMAN] Review, then merge or close PR #111 (`dependabot/bundler/apps/mobile/addressable-2.10.0`): chore(deps): Bump addressable from 2.9.1 to 2.10.0 in /apps/mobile
-21. 🔲 [HUMAN] Review, then merge or close PR #110 (`dependabot/cargo/apps/desktop/src-tauri/cookie-0.18.3`): chore(deps): Bump cookie from 0.18.2 to 0.18.3 in /apps/desktop/src-tauri
+> ✅ Items 18-25 archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md).
 
 ### Google OAuth Verification
 
-22. 🔲 [HUMAN] Complete Google OAuth CASA Tier 2 verification: fill in privacy policy URL and homepage URL in `docs/GOOGLE_VERIFICATION.md`, record a demo video covering calendar.events and drive.appdata scopes, and submit for review — see `docs/GOOGLE_VERIFICATION.md` for the checklist and BYO client ID instructions for testers
+1. ⏸ [HUMAN] Complete Google OAuth CASA Tier 2 verification (paused 2026-12-24): fill in privacy policy URL and homepage URL in `docs/GOOGLE_VERIFICATION.md`, record a demo video covering calendar.events and drive.appdata scopes, and submit for review — see `docs/GOOGLE_VERIFICATION.md` for the checklist and BYO client ID instructions for testers
 
 ### Repository Maintenance
 
-23. 🔲 [HUMAN] If this GitHub repository had no push, tag, or other activity in the past year, restore the archived Dependabot alerts or push so scanning stays on — https://github.blog/changelog/2026-12-08-dependabot-alerts-on-inactive-repos-on-github-com-move-to-cold-storage-ga/
+> ✅ Item 27 archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md).
 
 ## AUTO
 

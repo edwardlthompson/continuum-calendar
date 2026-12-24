@@ -12,6 +12,7 @@ mod oauth;
 mod token_vault;
 mod tray;
 mod tray_promote;
+mod updater;
 mod window_behavior;
 
 static PENDING_OPENS: Mutex<Vec<String>> = Mutex::new(Vec::new());
@@ -101,6 +102,7 @@ pub fn run() {
     builder
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_autostart::Builder::new().build())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             oauth::start_oauth_loopback,
             oauth::google_oauth_token,
@@ -115,7 +117,10 @@ pub fn run() {
             read_text_file_limited,
             location::suggest_locations,
             tray::set_day_badge,
-            window_behavior::set_window_behavior
+            window_behavior::set_window_behavior,
+            updater::check_for_updates,
+            updater::install_update,
+            updater::dismiss_update
         ])
         .on_window_event(|window, event| {
             window_behavior::on_window_event(window, event);

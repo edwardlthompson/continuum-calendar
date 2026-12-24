@@ -7,7 +7,7 @@ import {
 } from './settingsCatalog.ts'
 
 test('empty search shows every category', () => {
-  assert.equal(SETTINGS_CATEGORIES.length, 7)
+  assert.equal(SETTINGS_CATEGORIES.length, 8)
   for (const cat of SETTINGS_CATEGORIES) {
     assert.equal(categoryVisible(cat, ''), true)
   }

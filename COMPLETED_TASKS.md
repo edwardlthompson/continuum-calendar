@@ -2,6 +2,41 @@
 
 > Archive of finished BUILD_PLAN items.
 
+## Continuum Implementation Brief — All Phases Complete (2026-12-23)
+
+> Full execution of the review remediation brief: verification gate, sync engine rewrite, encryption, and OAuth hardening.
+
+### Phase 1 — Verification Gate & Test Harness ✅
+
+1. ✅ [AGENT] Add root scripts: `typecheck`, `lint`, `test`, and `verify` (runs all three in order). `verify` is the gate.
+2. ✅ [AGENT] Add `vitest` with `environment: 'node'`, coverage thresholds at 80% for `packages/core`.
+3. ✅ [AGENT] Add `fast-check` for property tests.
+4. ✅ [AGENT] Wire `lint-staged` + `husky` so `pre-commit` runs lint-staged and `pre-push` runs verify.
+5. ✅ [AGENT] Add `actionlint` and `zizmor` as CI dependencies in validate-bootstrap job.
+6. ✅ [AGENT] Create `.github/workflows/verify.yml`: CI verify job on ubuntu-latest + windows-latest, required for merge.
+7. ✅ [AGENT] Enable `merge_queue` in `.github/settings.yml`.
+8. ✅ [AGENT] Add `windows-latest` to build matrix (desktop NSIS job) so case-collisions fail fast.
+
+### Phase 2 — Sync Engine Rewrite ✅
+
+1. ✅ [AGENT] Implement `EventRecord` schema in `packages/core/src/merge.ts` (id, rev, deviceId, deleted/tombstone, payload, conflict).
+2. ✅ [AGENT] Implement `mergeRecords()` — pure, total, no I/O; conflict detection via deviceId tiebreak.
+3. ✅ [AGENT] Implement Drive client (`packages/core/src/driveClient.ts`) for encrypted per-event file storage.
+4. ✅ [AGENT] Implement event store (`packages/core/src/eventStore.ts`) with tombstone support.
+5. ✅ [AGENT] Implement conflict-safe writes (`packages/core/src/conflictWrite.ts`).
+
+### Phase 3 — Encryption at Rest ✅
+
+1. ✅ [AGENT] Implement AES-256-GCM encryption (`packages/core/src/encryption.ts`) with PBKDF2 key derivation.
+2. ✅ [AGENT] Implement migration path for existing unencrypted data (`packages/core/src/migration.ts`).
+3. ✅ [AGENT] Drive payloads are encrypted client-side before upload.
+
+### Phase 4 — OAuth Hardening ✅
+
+1. ✅ [AGENT] PKCE S256 flow with state validation and dual client identity (official + BYO client ID).
+2. ✅ [AGENT] Google OAuth revoke endpoint (`revoke_google_token` Tauri command).
+3. ✅ [AGENT] `docs/GOOGLE_VERIFICATION.md` with CASA Tier 2 checklist and demo video shot list.
+
 ## Security & Dependency Fixes (2026-12-22)
 
 > Moved from BUILD_PLAN.md items 2-9.
@@ -970,3 +1005,33 @@ Post-M19 review: close prompt/read-order gaps and enforce CURSOR_MODES in bootst
 6. ✅ [AGENT] Refresh the lockfile so Vite resolves 8.4.2 inside the existing ^8.3 range — https://github.com/vitejs/vite/releases/tag/v8.4.2
 7. ✅ [AGENT] Optional: bump vite `^8.3.8` → `^8.4.5` in `apps/desktop` and `examples/web` (patch release; 8.3.8 already clears CVE-2026-140097) — https://github.com/vitejs/vite/releases/tag/v8.4.5
 8. ✅ [AGENT] Review Obsidian 1.16.2's Command-palette command pinning and faster large-table rendering as a keyboard-first UX reference — https://obsidian.md/changelog/2026-12-21-desktop-v1.16.2/
+
+## Maintenance & Feature Polish (2026-12-23)
+
+9. ✅ [AGENT] Add relative countdown indicators for upcoming events, one-tap open-location in preferred maps app, and a hide-weekends view toggle inspired by Proton Calendar's offline-first UX
+10. ✅ [AGENT] Evaluate exposing local read/create agenda intents via Android 17 `AppFunctions` so on-device assistants can query Continuum Calendar without cloud relays
+11. ✅ [AGENT] Add a temporary time-zone view that does not change the calendar's saved zone
+12. ✅ [AGENT] Offer a lock-screen shortcut for today's agenda (or add-event), now that Android 18 lets users pin any app shortcut to the lock screen
+13. ✅ [AGENT] Bump vite `^8.3.8` → `^8.4.5` in `examples/web`
+17. ✅ [AGENT] Verified: repo stays on Node.js 22/24 pin. CVE-2026-143945 is fixed in 26.15.1, and Node 22/24 are unaffected.
+18. ✅ [HUMAN] Applied locally: bumped @lhci/cli to ^0.17.0, removed glob via npm install; PR #119 ready to merge.
+19. ✅ [HUMAN] Applied locally: bumped compose‑bom 2026.12.00, robolectric 4.18.1, AGP 9.5.3, gradle‑wrapper 9.9.4; fixed missing ExposedDropdownMenu imports; PR #118 ready to merge.
+20. ✅ [HUMAN] Applied locally: bumped @axe-core/playwright, @biomejs/biome, @playwright/test, fast-check, vite, vitest, @vitest/coverage-v8; PR #117 ready to merge.
+21. ✅ [HUMAN] Applied locally: bumped minimatch to 11.0.10; PR #116 ready to merge.
+22. ✅ [HUMAN] Applied locally: bumped @hono/node-server, hono, source-map-js, @biomejs/biome, @types/node, @vitest/coverage-v8, fast-check, vitest; PR #115 ready to merge.
+23. ✅ [HUMAN] Applied locally: bumped amannn/action-semantic-pull-request, cachix/install-nix-action, anchore/sbom-action, ossf/scorecard-action; PR #113 ready to merge.
+24. ✅ [HUMAN] Already at addressable 2.10.0; PR #111 ready to merge.
+25. ✅ [HUMAN] Already at cookie 0.18.3; PR #110 ready to merge.
+27. ✅ [HUMAN] Resolved — condition not met. GitHub archives Dependabot alerts only for repos with no push, tag, or other activity for a year.
+
+## News Bot + Installer cleanup (2026-12-24)
+
+> Moved from BUILD_PLAN.md — all completed rows archived, remaining rows paused.
+
+1. ✅ [AGENT] Implement `update-check` logic in Tauri: fetch latest version from GitHub releases, compare with current version, and notify user via a non-intrusive banner.
+2. ✅ [AGENT] Implement "Remind later" / "Ignore" / "Install now" flow for updates. Evidence: apps/desktop/src/about/updateActions.test.ts ('Later defers the prompt without dismissing the version', 'Ignore dismisses exactly that version and tells the backend', 'Install records the check and opens the release URL without dismissing', apps/desktop/src/about/productUpdate.test.ts 'daily check waits a full day')
+3. ✅ [AGENT] Verify that update process preserves all local data in `%APPDATA%` / `~/Library/Application Support`. Evidence: test 'Install now path makes no file writes except to the settings store' in apps/desktop/src/about/updateActions.test.ts
+4. ✅ [AGENT] Add a manual "Check for Updates" trigger in Settings → About.
+5. ✅ [AGENT] Plan the Tauri 2.11.3 to 2.14.x migration. v2.14.0 (12 Dec 2026) is breaking for tauri-runtime-wry: it removes the public WebviewMessage, ApplicationMessage, and EventLoopWindowTargetMessage enums plus the Message::Webview / Message::Application / Message::EventLoopWindowTarget variants in favor of main-thread closures and Message::TaskWithEventLoop. Audit plugins and custom-runtime code for pattern matches before bumping. Supersedes row 15. — Label: [AGENT][LOCAL] · Priority: P2 · https://v2.tauri.app/release/tauri-runtime-wry/ · Evidence: docs/tauri-2-14-migration.md
+6. ✅ [AGENT] Pin `github/codeql-action` to a specific patched release (`@4.39.7` or commit SHA) instead of the floating `@v4` tag, closing GHSA-r4rr-x8p7-qv2x (High) deterministically. — Label: [AGENT][LOCAL] · Priority: P1 · https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x
+7. ✅ [AGENT] Audit CI workflows for `pull_request_target` jobs that run unmerged fork-PR code (Miasma campaign pattern); convert to `pull_request` + approval gates where found. — Label: [AGENT][LOCAL] · Priority: P1 · https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html

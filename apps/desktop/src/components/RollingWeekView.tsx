@@ -20,6 +20,7 @@ import {
   type GridMoveArg,
 } from '../grid/gridMove'
 import { weekAnchor } from './weekNav'
+import { getCountdownText } from './countdown'
 
 interface RollingWeekViewProps {
   events: CalendarEvent[]
@@ -178,14 +179,7 @@ export function RollingWeekView({
     const conflict = Boolean(arg.event.extendedProps.conflict)
     const location = arg.event.extendedProps.location
 
-    const start = new Date(event.start)
-    const now = new Date()
-    const diffMs = start.getTime() - now.getTime()
-    let countdown = null
-    if (diffMs > 0 && diffMs < 3600000) {
-      const diffMins = Math.round(diffMs / 60000)
-      countdown = `starts in ${diffMins}m`
-    }
+    const countdown = getCountdownText(event.start)
 
     return (
       <div className="fc-event-main-frame flex h-full min-h-0 items-start gap-0.5 overflow-hidden px-0.5">
