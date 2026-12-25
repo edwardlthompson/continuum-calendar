@@ -4,7 +4,7 @@ import timeGridPlugin from '@fullcalendar/timegrid'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import multiMonthPlugin from '@fullcalendar/multimonth'
 import interactionPlugin from '@fullcalendar/interaction'
-import type { DateSelectArg, EventClickArg, EventContentArg, EventInput } from '@fullcalendar/core'
+import type { DateSelectArg, EventClickArg, EventInput } from '@fullcalendar/core'
 import {
   eventOccurrenceKey,
   type CalendarEvent,
@@ -12,7 +12,6 @@ import {
   type WeekHourDisplay,
 } from '@continuum/shared'
 import { fullCalendarTimeFormats } from '../utils/timeFormat'
-import { mapProviderUrl } from '../lib/mapProviders'
 import {
   fullDaySlotWindow,
   isGridEventEditable,
@@ -20,7 +19,7 @@ import {
   type GridMoveArg,
 } from '../grid/gridMove'
 import { weekAnchor } from './weekNav'
-import { getCountdownText } from './countdown'
+import { renderWeekEventContent } from './weekViewEventContent'
 
 interface RollingWeekViewProps {
   events: CalendarEvent[]
@@ -174,48 +173,6 @@ export function RollingWeekView({
     }
   }
 
-  function renderEventContent(arg: EventContentArg) {
-    const event = arg.event
-    const conflict = Boolean(arg.event.extendedProps.conflict)
-    const location = arg.event.extendedProps.location
-
-    const countdown = getCountdownText(event.start)
-
-    return (
-      <div className="fc-event-main-frame flex h-full min-h-0 items-start gap-0.5 overflow-hidden px-0.5">
-        {conflict ? (
-          <span
-            className="cc-conflict-badge shrink-0 text-[11px] leading-none"
-            title="Scheduling conflict"
-            aria-label="Scheduling conflict"
-          >
-            ⚠️
-          </span>
-        ) : null}
-        <div className="fc-event-title-container min-w-0 flex-1">
-          <div className="fc-event-title fc-sticky-title truncate text-xs font-medium">
-            {arg.event.title}
-          </div>
-          <div className="flex items-center gap-1 truncate text-[10px] opacity-90">
-            {arg.timeText ? <div>{arg.timeText}</div> : null}
-            {countdown && <div className="text-blue-500 font-bold">{countdown}</div>}
-            {location && (
-              <a
-                href={mapProviderUrl('osm', { query: location })}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:underline"
-                title={`Open ${location} in maps`}
-              >
-                📍
-              </a>
-            )}
-          </div>
-        </div>
-      </div>
-    )
-  }
-
   const timeFormats = fullCalendarTimeFormats(use24HourFormat)
   const slotDuration = scrollMode ? SCROLL_SLOT_DURATION : FIT_SLOT_DURATION
   // Fit 24h: expandRows sizes the slots table to the liquid pane on every layout/resize.
@@ -329,7 +286,7 @@ export function RollingWeekView({
         select={handleSelect}
         eventDrop={handleMove}
         eventResize={handleMove}
-        eventContent={renderEventContent}
+        eventContent={renderWeekEventContent}
       />
     </div>
   )

@@ -39,6 +39,7 @@ fun readGoldenPathAppVersion(): String {
 android {
     namespace = "dev.foss.goldenpath"
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "dev.foss.goldenpath"
