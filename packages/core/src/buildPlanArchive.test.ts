@@ -15,17 +15,44 @@ const openRows = lines.filter((line) =>
   /^\s*\d+\.\s+(🔲|❌|🔶)\s+\[/.test(line),
 );
 
-describe('BUILD_PLAN.md archive state', () => {
+// Open work is staged in the "Staged work queue" section, ordered P1 -> P3.
+const stagedStart = plan.indexOf('## Staged work queue');
+const stagedEnd = plan.indexOf('## Security & Dependencies (P1)', stagedStart);
+const stagedSection = plan.slice(stagedStart, stagedEnd);
+const stagedRows = stagedSection
+  .split('\n')
+  .filter((line) => /^\s*\d+\.\s+(🔲|❌|🔶)\s+\[/.test(line));
+
+describe('BUILD_PLAN.md staged work queue', () => {
   it('keeps no completed rows in the build plan', () => {
     expect(completedRows).toEqual([]);
   });
 
-  it('pauses every remaining open row', () => {
-    expect(openRows).toEqual([]);
+  it('stages the open News Bot TODOs instead of pausing them', () => {
+    expect(stagedRows.length).toBeGreaterThan(0);
+    // Every staged row is open (🔲) or blocked (❌), never deferred.
+    for (const row of stagedRows) expect(row).toMatch(/^\s*\d+\.\s+(🔲|❌)\s+\[/);
   });
 
-  it('reports a zero-open tally', () => {
-    expect(plan).toContain('**0 open**');
+  it('orders staged rows by priority P1 -> P2 -> P3', () => {
+    expect(stagedSection.indexOf('### P1')).toBeLessThan(stagedSection.indexOf('### P2'));
+    expect(stagedSection.indexOf('### P2')).toBeLessThan(stagedSection.indexOf('### P3'));
+  });
+
+  it('does not duplicate items already listed in the plan or completed archive', () => {
+    const titles = stagedRows.map((row) => row.replace(/^\s*\d+\.\s+\S+\s+\[[A-Z]+\](\[[A-Z]+\])?\s*/, ''));
+    const unique = new Set(titles);
+    expect(unique.size).toBe(titles.length);
+    // These were carried/closed elsewhere and must not reappear as staged work.
+    for (const phrase of ['codeql-action', 'node-version "22"', '9.9.4', '8.3.7', 'Photo Picker']) {
+      expect(stagedRows.join('\n')).not.toContain(phrase);
+    }
+  });
+
+  it('reports a tally consistent with the open rows', () => {
+    const tally = /\*\*Remaining:\*\*.*?\*\*(\d+) open\*\*/.exec(plan);
+    expect(tally).not.toBeNull();
+    expect(Number(tally![1])).toBe(openRows.length);
   });
 });
 

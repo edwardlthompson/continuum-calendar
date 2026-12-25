@@ -52,19 +52,26 @@ text = re.sub(
 )
 readme.write_text(text, encoding="utf-8")
 
-mem = Path("AGENT_MEMORY.md")
-mt = mem.read_text(encoding="utf-8")
-mt = re.sub(
-    r"(\| Multi-stack template[^\|]+\| )[\d.]+( \| Template maintainer)",
-    lambda m: f"{m.group(1)}{version}{m.group(2)}",
-    mt,
+# Living memory lives under .agent/ in child repos; older templates used the
+# repo root. Support both so the release-please sync step never aborts on a
+# missing file.
+mem = next(
+    (p for p in (Path("AGENT_MEMORY.md"), Path(".agent/AGENT_MEMORY.md")) if p.is_file()),
+    None,
 )
-mt = re.sub(
-    r"(\*\*Template version:\*\* `)[\d.]+(`)",
-    lambda m: f"{m.group(1)}{version}{m.group(2)}",
-    mt,
-)
-mem.write_text(mt, encoding="utf-8")
+if mem is not None:
+    mt = mem.read_text(encoding="utf-8")
+    mt = re.sub(
+        r"(\| Multi-stack template[^\|]+\| )[\d.]+( \| Template maintainer)",
+        lambda m: f"{m.group(1)}{version}{m.group(2)}",
+        mt,
+    )
+    mt = re.sub(
+        r"(\*\*Template version:\*\* `)[\d.]+(`)",
+        lambda m: f"{m.group(1)}{version}{m.group(2)}",
+        mt,
+    )
+    mem.write_text(mt, encoding="utf-8")
 
 plugin = Path(".cursor-plugin/plugin.json")
 if plugin.is_file():
