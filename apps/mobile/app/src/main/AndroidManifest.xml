@@ -72,7 +72,7 @@
         <!-- Static shortcuts for Android 18+ lock-screen pinning -->
         <meta-data
             android:name="android.app.shortcuts"
-            android:resource="@xml-v34/shortcuts" />
+            android:resource="@xml/shortcuts" />
 
         <activity
             android:name=".activities.MainActivity"
