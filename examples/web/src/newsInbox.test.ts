@@ -1,20 +1,16 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import inboxText from "../../../docs/NEWS_INBOX.md?raw";
 
 // docs/NEWS_INBOX.md is append-only per the News Bot contract: a dated section
 // may be appended to, but never re-created. Re-creating a heading splits one
 // day across two blocks and silently duplicates its planning tasks.
-const here = dirname(fileURLToPath(import.meta.url));
-const inboxPath = resolve(here, "../../../docs/NEWS_INBOX.md");
-
 const DATE_HEADING = /^## (\d{4}-\d{2}-\d{2})\s*$/;
 const TASK_BULLET = /^- \[[ x]\] /;
 
 function readInbox(): string[] {
-  return readFileSync(inboxPath, "utf8").split(/\r?\n/);
+  return inboxText.split(/\r?\n/);
 }
+
 
 function dateHeadings(lines: string[]): string[] {
   const seen: string[] = [];
