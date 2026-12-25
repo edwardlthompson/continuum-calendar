@@ -1,7 +1,7 @@
 # Build Plan
 
 <!-- remaining-tally -->
-**Remaining:** AGENT 0 · AUTO 0 · HUMAN 0 · ADB 0 · **0 open**
+**Remaining:** AGENT 13 · AUTO 0 · HUMAN 3 · ADB 0 · **16 open**
 <!-- /remaining-tally -->
 
 Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAINING.md](docs/HUMAN_REMAINING.md) · Backlog: [HUMAN_BACKLOG.md](HUMAN_BACKLOG.md)
@@ -24,7 +24,36 @@ Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAININ
 
 ## News inbox (synced)
 
-> Synced daily by News Bot from [docs/NEWS_INBOX.md](docs/NEWS_INBOX.md) (P1/P2 only). Useful items are folded into the plan below; the inbox itself stays append-only. Completed rows archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md) (2026-12-24); remaining rows paused.
+> Synced daily by News Bot from [docs/NEWS_INBOX.md](docs/NEWS_INBOX.md) (P1/P2 only). Useful open items are staged in the [Staged work queue](#staged-work-queue-news-bot-inbox--archive) below; completed rows are archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md) (2026-12-24). The inbox itself stays append-only.
+
+## Staged work queue (News Bot inbox + archive)
+
+> Consolidated 2026-12-25 from open `[ ]` TODOs in [docs/NEWS_INBOX.md](docs/NEWS_INBOX.md). Ordered P1 → P3. Items already carried in this plan (local-agent lane, installer, OAuth, Google verification, Android release, Argus portfolio chores / open Dependabot alerts / Android release asset) or done in [COMPLETED_TASKS.md](COMPLETED_TASKS.md) (CodeQL pin, CI Node pin, Gradle 9.9.4, vite 8.3.7, serde_json, cookie, Tauri 2.13.2, Go 1.27.5, photo picker, Android 18 smoke) are intentionally **not** duplicated. The inbox stays append-only.
+
+### P1 — security
+
+1. 🔲 [AGENT] Audit CI workflows for `pull_request_target` jobs that run unmerged fork-PR code (the Miasma pattern) and convert to `pull_request` + explicit approval gates where found — https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html
+
+### P2 — dependencies & platform
+
+2. 🔲 [HUMAN] Decide Android developer verification before January 2027: register package name + signing-key SHA-256 in an Android Developer Console, or add an "advanced flow" sideload note to the README — https://developer.android.com/blog/posts/android-developer-verification-2027
+3. 🔲 [AGENT] Plan the Tauri 2.11.3 → 2.14.x migration; confirm no plugin or custom-runtime code pattern-matches the removed `WebviewMessage` / `ApplicationMessage` / `EventLoopWindowTargetMessage` enums before bumping — https://v2.tauri.app/release/tauri-runtime-wry/
+
+### P3 — features & hygiene
+
+4. 🔲 [AGENT] Bump the Tauri toolchain to Rust 1.100 and enable Cargo dependency cooldown — https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/
+5. 🔲 [AGENT] Plan the Android-side Kotlin 2.3 → 2.5 upgrade path alongside the kmp/ Compose row — https://github.com/JetBrains/kotlin/releases/tag/v2.5.0-RC
+6. 🔲 [AGENT] With the kmp/ Kotlin 2.5 upgrade, raise AGP 8.7.3 → 8.8.2 and plan the later AGP 9 move (`androidTarget` → `android`) — https://kotlinlang.org/docs/whatsnew25.html
+7. 🔲 [AGENT] With the kmp/ Compose/Kotlin upgrade, bump kotlinx-serialization 1.7.3 → 1.13.0 and apps/mobile Kotlin 2.3.10 → 2.4.20 — https://blog.jetbrains.com/kotlin/2026/12/kotlin-ecosystem-security-digest-1-copy/
+8. 🔲 [AGENT] Refresh the lockfile so Vite resolves 8.4.2 inside the existing `^8.3` range — https://github.com/vitejs/vite/releases/tag/v8.4.2
+9. 🔲 [AGENT] Optional: bump vite `^8.3.8` → `^8.4.5` in `apps/desktop` and `examples/web` (patch, no advisory) — https://github.com/vitejs/vite/releases/tag/v8.4.5
+10. 🔲 [HUMAN] If this repo had no push/tag in the past year, restore the archived Dependabot alerts (or push) so scanning stays on — https://github.blog/changelog/2026-12-08-dependabot-alerts-on-inactive-repos-on-github-com-move-to-cold-storage-ga/
+11. 🔲 [AGENT] Add relative countdown indicators, one-tap open-in-maps, and a hide-weekends toggle (Proton Calendar UX) — https://proton.me/calendar
+12. 🔲 [AGENT] Evaluate Android 17 `AppFunctions` local read/create agenda intents for on-device assistants — https://android-developers.googleblog.com/
+13. 🔲 [HUMAN] Evaluate Thunderbird 162 Microsoft Graph support for calendar-sync connector planning — https://www.thunderbird.net/en-US/thunderbird/162.0/releasenotes/
+14. 🔲 [AGENT] Add a temporary time-zone view that does not change the saved calendar zone — https://workspaceupdates.googleblog.com/2026/12/
+15. 🔲 [AGENT] Offer a lock-screen shortcut for today's agenda / add-event on Android 18 — https://www.droid-life.com/2026/12/18/android-18-lets-your-lock-screen-become-an-app-machine/
+16. 🔲 [AGENT] Borrow Obsidian 1.16.2 searchable-menu / command-pin UX and one-tap Android widget capture for new-item flows — https://obsidian.md/changelog/2026-12-22-desktop-v1.16.2/
 
 ## Security & Dependencies (P1)
 
