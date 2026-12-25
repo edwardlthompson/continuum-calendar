@@ -10,8 +10,6 @@ const TASK_BULLET = /^- \[[ x]\] /;
 function readInbox(): string[] {
   return inboxText.split(/\r?\n/);
 }
-
-
 function dateHeadings(lines: string[]): string[] {
   const seen: string[] = [];
   for (const line of lines) {
