@@ -6,6 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.1](https://github.com/edwardlthompson/continuum-calendar/compare/v2.2.0...v2.2.1) (2026-12-25)
+
+
+### Fixed
+
+* **ci:** permit BlueOak-1.0.0 transitive license ([af9af83](https://github.com/edwardlthompson/continuum-calendar/commit/af9af83b1d349535de00291a1e42b0b7b3f0b512))
+* **ci:** resolve release-blocking CI failures ([1de1d8b](https://github.com/edwardlthompson/continuum-calendar/commit/1de1d8b157cb1b97652d1ade83cb5d05a29dd884))
+* **mobile:** escape agenda apostrophes, fix shortcuts reference, drop unused AppFunctions prototype ([a0e1f3f](https://github.com/edwardlthompson/continuum-calendar/commit/a0e1f3f8520602821e38839908ffebcada13b065))
+* **mobile:** remove unused AppFunctions prototype that breaks the build ([d5ddd32](https://github.com/edwardlthompson/continuum-calendar/commit/d5ddd32d8e9135e626de72517efbe88387987313))
+* prepare week view, template index and lockfile for v2.2.0 ([bb153bd](https://github.com/edwardlthompson/continuum-calendar/commit/bb153bda159b90e03063400ef3f5c3752b171f5a))
+* **web:** match biome schema to pinned 2.6.10 and drop extra blank line ([836a173](https://github.com/edwardlthompson/continuum-calendar/commit/836a173e2d324547a12df20a5252689d3c9f9f0e))
+* **web:** type news inbox test without node builtins ([2f76373](https://github.com/edwardlthompson/continuum-calendar/commit/2f763738ae2e88b3652ebc60ee23f51ba8478efc))
+
+
+### Changed
+
+* **build-plan:** stage the open work queue ([54909d6](https://github.com/edwardlthompson/continuum-calendar/commit/54909d6e923ba8b2ac8ef9076fc4731735d52a3d))
+
+
+### Documentation
+
+* add required feature-spec sections to live feed ([fef87ab](https://github.com/edwardlthompson/continuum-calendar/commit/fef87ab8c730a80ca54693111ed678aa037a4798))
+
 ## [Unreleased]
 
 ## [2.1.2](https://github.com/edwardlthompson/continuum-calendar/compare/v2.1.1...v2.1.2) (2026-11-22)
