@@ -179,8 +179,8 @@ Synced from argus-runner (2026-11-18). Prefer YOLO maintain on the runner; keep 
 
 | Status | Venue | Task |
 |--------|-------|------|
-| 🔲 | `[AUTO][CLOUD]` | Clear open Dependabot alerts |
-| 🔲 | `[HUMAN][PC]` | Publish Android release asset (APK or AAB) |
+| ❌ | `[AUTO][CLOUD]` | Clear open Dependabot alerts — BLOCKED 2026-12-24: `gh api repos/edwardlthompson/continuum-calendar/dependabot/alerts?state=open` → 15 open (2 critical); 9 open fix PRs (#130–#137) behind 18 failing check-runs on 7bbd0c4; not merged. |
+| ❌ | `[HUMAN][PC]` | Publish Android release asset (APK or AAB) — BLOCKED 2026-12-24: `gh release view v2.1.2 --json assets` → 0 assets; `dir /s /b *.apk` → none; no v2.2.0 tag; signing needs GOLDENPATH_UPLOAD_STORE_FILE; gated on red CI. |
 
 ```text
 Repo: edwardlthompson/continuum-calendar
