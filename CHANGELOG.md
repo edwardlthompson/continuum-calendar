@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
 ## [2.2.1](https://github.com/edwardlthompson/continuum-calendar/compare/v2.2.0...v2.2.1) (2026-12-25)
 
 
@@ -28,8 +30,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Documentation
 
 * add required feature-spec sections to live feed ([fef87ab](https://github.com/edwardlthompson/continuum-calendar/commit/fef87ab8c730a80ca54693111ed678aa037a4798))
-
-## [Unreleased]
 
 ## [2.1.2](https://github.com/edwardlthompson/continuum-calendar/compare/v2.1.1...v2.1.2) (2026-11-22)
 
