@@ -72,6 +72,10 @@ Read [`docs/START_HERE.md`](docs/START_HERE.md) and [`AGENTS.md`](AGENTS.md). In
 
 Desktop and Android releases on GitHub Releases. Local: Node 20+ for Tauri; JDK 17+ for Android/KMP.
 
+### Android sideloading
+
+Download the `.apk` from [GitHub Releases](https://github.com/edwardlthompson/continuum-calendar/releases). If your device shows an "unverified developer" warning, open the warning screen → tap **Advanced** → confirm **Install anyway**. This is expected for FOSS sideloaded APKs not registered in Google's Developer Console.
+
 ## Usage
 
 Use `/bootstrap` / `/build` / `/verify` per `docs/help/BATCH_COMMANDS.md`. Regen brand icons: `python3 scripts/generate-infinity-mark.py`.

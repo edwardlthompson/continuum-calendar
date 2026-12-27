@@ -1,0 +1,6 @@
+[cargo-unstable]
+# Enable dependency cooldown (minimum publish age) feature added in Rust 1.100
+dependency_cooldown = true
+
+[lints.cargo]
+unused_dependencies = "warn"

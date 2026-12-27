@@ -298,3 +298,36 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 - [ ] Pin `github/codeql-action` to a specific patched release (`@4.39.7` or a commit SHA) instead of the floating `@v3`/`@v4` tag, to close GHSA-r4rr-x8p7-qv2x deterministically. Label: [AGENT][LOCAL] · Priority: P1 · https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x
 - [ ] Audit CI workflows for `pull_request_target` usage that runs unmerged fork-PR code (the Miasma pattern) and convert to `pull_request` + explicit approval gates where found. Label: [AGENT][LOCAL] · Priority: P1 · https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html
 - [ ] Borrow Obsidian 1.16.2's searchable file menu / command-pin UX in any command palette or list-heavy UI, and its one-tap Android widget capture pattern for new-item flows. Label: [AGENT][LOCAL] · Priority: P3 · https://obsidian.md/changelog/2026-12-22-desktop-v1.16.2/
+## 2026-12-26
+
+**Security & stack updates**
+
+- axios [GHSA-6746-99mh-37fc](https://osv.dev/vulnerability/GHSA-6746-99mh-37fc) (high, published in the last 7 days per [depweather 2026-12-25](https://depweather.com/today.md)): prototype-polluted `unsubscribe` causes an uncaught exception in fetch signal cleanup — a fetch-based app can crash mid-request if a caller unsubscribes from a signal while a request is in flight. Fixed in axios `1.21.0`. Clearance: grep for `axios` across this repo finds no dependency or import, so this repo is not exposed — but any Node/TS repo that does use axios should bump to `1.21.0+`.
+- Microsoft guidance on [Node.js CVE-2026-143945](https://robottoday.com/industry-briefing/microsoft-warns-of-critical-node-js-26-json-parse-vulnerability-and-required-process-restarts/21261) (guidance published 22 December 2026): updating Node alone does not fully clear the issue — running processes keep the vulnerable V8 state, so **a process restart after the upgrade is required**. Any Node 26 process must be restarted post-upgrade to be protected, not just patched on disk.
+- Node.js [26.15.1](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases) (17 December 2026) fixes critical CVE-2026-143945 (V8 `JSON.parse` memory corruption); Node 22 and 24 lines are not affected. Microsoft's [22 December guidance](https://robottoday.com/industry-briefing/microsoft-warns-of-critical-node-js-26-json-parse-vulnerability-and-required-process-restarts/21261) adds that a process restart is required after upgrading — patching on disk is not enough.
+
+**Product, competitor & hardware inspiration**
+
+- Calendula: Calendar [2.27.0](https://f-droid.org/packages/de.jeanlucmakiola.calendula/) (F-Droid, 23 December 2026) — a Material 3 Expressive calendar with no network access. New in 2.27.0: tasks from Agendula/OpenTasks/tasks.org alongside events, a quick-add bar for events and tasks, and event actions. Direct competitor signal for Continuum Calendar: the unified event+task quick-add bar is a concrete UX pattern worth borrowing for the rolling week view.
+- KashCal [2026.12.19](https://f-droid.org/packages/org.onekash.kashcal/) (F-Droid, 19 December 2026) — multi-provider calendar (iCloud + Google + CalDAV) that fixed widget refresh and repeating-event-from-file bugs this week. Its optional grid lines in the full-height Month view is a cheap, borrowable toggle for Continuum's month widget.
+
+**Tasks for the planning agent**
+
+- [ ] If any repo here adopts axios, pin it to `1.21.0` or later (GHSA-6746-99mh-37fc, high: prototype-polluted unsubscribe crashes fetch signal cleanup). Label: [AGENT][LOCAL] · Priority: P2 · https://osv.dev/vulnerability/GHSA-6746-99mh-37fc
+- [ ] Borrow Calendula's unified event+task quick-add bar pattern for the rolling week view. Label: [AGENT][LOCAL] · Priority: P3 · https://f-droid.org/packages/de.jeanlucmakiola.calendula/
+## 2026-12-27
+
+**Security & stack updates**
+
+- `serde_json` has three December advisories: [RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650) (parsing `Value` from untrusted input can overflow the stack — a ~127 KB payload can crash a service), [RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html) (deserializing `RawValue` from a map skips JSON validation, allowing field injection), and [RUSTSEC-2026-0659](https://rustsec.org/advisories/RUSTSEC-2026-0659) (non-UTF-8 error message on bool map key). All fixed in **serde_json 1.0.157+**. This repo declares `serde_json` in `apps/desktop/src-tauri/Cargo.toml`; run `cargo audit` and bump the lockfile.
+- [node-tar](https://github.com/isaacs/node-tar/security/advisories/GHSA-q375-c72j-q2hj) GHSA-q375-c72j-q2hj (Low, published 25 December 2026): on Windows, `platform:'win32'` packing can bypass `preservePaths:false` via drive-root paths — fixed in **tar 8.2.1**. `tar` appears only as a transitive lockfile entry here; a fresh npm install to 8.2.1+ is the clean fix if it remains reachable.
+- GitHub Actions supply chain: a single account opened [138 workflow-weakening PRs against ~70 repos](https://corgea.com/research/github-actions-workflow-weakening-pull-requests-leoone18-december-2026) (8–18 December 2026) trying to remove protections that block untrusted-code execution, on top of the [HashiCorp bot compromise](https://www.stepsecurity.io/blog/hashicorp-ci-bot-compromise-timeline). Keep actions pinned to SHAs and require approval for all external-contributor workflows.
+
+**Product, competitor & hardware inspiration**
+
+- Calendar competitors on F-Droid keep shipping polished offline experiences with no network access (Calendula/KashCal tracked 26 December); the differentiator remains a unified quick-add and reliable widgets rather than cloud features.
+
+**Tasks for the planning agent**
+
+- [ ] Bump `serde_json` to `1.0.157+` in `Cargo.lock` and run `cargo audit` to clear RUSTSEC-2026-0650/0649/0659. Label: [AGENT][LOCAL] · Priority: P1 · https://rustsec.org/advisories/RUSTSEC-2026-0650
+- [ ] Ensure transitive `tar` resolves to `8.2.1+` on the next npm install (GHSA-q375-c72j-q2hj Windows path bypass). Label: [AGENT][LOCAL] · Priority: P2 · https://github.com/isaacs/node-tar/security/advisories/GHSA-q375-c72j-q2hj
