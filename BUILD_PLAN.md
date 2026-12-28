@@ -1,7 +1,7 @@
 # Build Plan
 
 <!-- remaining-tally -->
-**Remaining:** AGENT 24 · AUTO 0 · HUMAN 0 · ADB 0 · **24 open**
+**Remaining:** AGENT 1 · AUTO 0 · HUMAN 0 · ADB 0 · **1 open**
 <!-- /remaining-tally -->
 
 > All 4 open rows resolved 2026-12-27. D1 B (README sideload note), D2 A (commit/tag landed), D3 B (research-complete), D4 A (core-library desugaring added). The 12 `⏸` rows are deferred gaps, not open work.
@@ -53,36 +53,7 @@ Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAININ
 
 ## Dependabot alerts (open 2026-12-28)
 
-> Source: `gh api repos/edwardlthompson/Continuum-Calendar/dependabot/alerts?state=open` → 14 open alerts (4 critical, 10 medium), all `development` scope. Each advisory appears once in `packages/core/package-lock.json` and once in root `package-lock.json`. Each alert clears when its lockfile fix merges. Open fix PRs are listed below the alerts.
-
-- 🔲 [AGENT][LOCAL] P1 — Alert #93 (critical): tinypool prototype pollution gadget → RCE in `packages/core/package-lock.json`. Bump tinypool to `2.1.2+`. — GHSA-85c8-ppgw-ccpr
-- 🔲 [AGENT][LOCAL] P1 — Alert #94 (critical): tinypool `<= 2.1.0` prototype pollution → RCE in `packages/core/package-lock.json`. Bump tinypool to `2.1.1+` (2.1.2 clears both). — GHSA-5gmw-xhrv-c9v3
-- 🔲 [AGENT][LOCAL] P1 — Alert #85 (critical): tinypool prototype pollution gadget → RCE in root `package-lock.json`. Bump tinypool to `2.1.2+`. — GHSA-85c8-ppgw-ccpr
-- 🔲 [AGENT][LOCAL] P1 — Alert #86 (critical): tinypool `<= 2.1.0` prototype pollution → RCE in root `package-lock.json`. Bump tinypool to `2.1.1+`. — GHSA-5gmw-xhrv-c9v3
-- 🔲 [AGENT][LOCAL] P2 — Alert #98: minimatch `escape()` output mismatch in `packages/core/package-lock.json`. Bump minimatch to `11.0.8+`. — GHSA-c859-jr93-m5j4
-- 🔲 [AGENT][LOCAL] P2 — Alert #96: minimatch globparts ReDoS-style amplification in `packages/core/package-lock.json`. Bump minimatch to `11.0.1+`. — GHSA-g3hv-75wg-m249
-- 🔲 [AGENT][LOCAL] P2 — Alert #90: minimatch `escape()` output mismatch in root `package-lock.json`. Bump minimatch to `11.0.8+`. — GHSA-c859-jr93-m5j4
-- 🔲 [AGENT][LOCAL] P2 — Alert #88: minimatch globparts amplification in root `package-lock.json`. Bump minimatch to `11.0.1+`. — GHSA-g3hv-75wg-m249
-- 🔲 [AGENT][LOCAL] P2 — Alert #95: `@vitest/mocker` unauthenticated manual-mock code injection in `packages/core/package-lock.json`. Bump to `4.1.12+`. — GHSA-qxg6-89mg-rqv8
-- 🔲 [AGENT][LOCAL] P2 — Alert #87: `@vitest/mocker` unauthenticated manual-mock code injection in root `package-lock.json`. Bump to `4.1.12+`. — GHSA-qxg6-89mg-rqv8
-- 🔲 [AGENT][LOCAL] P2 — Alert #92: vitest path traversal via `@vitest/mocker` redirect mock in `packages/core/package-lock.json`. Bump vitest to `4.1.11+`. — GHSA-82fw-gwwq-j7x9
-- 🔲 [AGENT][LOCAL] P2 — Alert #91: `@vitest/mocker` path traversal via redirect mock in `packages/core/package-lock.json`. Bump to `4.1.11+`. — GHSA-82fw-gwwq-j7x9
-- 🔲 [AGENT][LOCAL] P2 — Alert #84: vitest path traversal via `@vitest/mocker` redirect mock in root `package-lock.json`. Bump vitest to `4.1.11+`. — GHSA-82fw-gwwq-j7x9
-- 🔲 [AGENT][LOCAL] P2 — Alert #83: `@vitest/mocker` path traversal via redirect mock in root `package-lock.json`. Bump to `4.1.11+`. — GHSA-82fw-gwwq-j7x9
-
-### Open Dependabot fix PRs
-
-> Overlap: #130 and #140 both bump minimatch; #132 and #133 both bump vitest/tinypool in `packages/core`. Pick one per overlap, or close the superseded PR. Check-run counts are from `gh pr view <n> --json statusCheckRollup` on 2026-12-28.
-
-- 🔲 [AGENT][CI] P1 — PR #133 (`packages/core`: tinypool, coverage-v8, vitest). Decision 1A (2026-12-28): agent regenerated root lockfile to clear #85/#86 too. Status: BLOCKED — CI red on head `3e377b1`; merge once green, then close #132 and #141 as superseded. — https://github.com/edwardlthompson/continuum-calendar/pull/133
-- 🔲 [AGENT][CI] P2 — PR #132 (`packages/core`: @vitest/mocker, coverage-v8, vitest). Decision 3A (2026-12-28): superseded by #133 (both bump vitest). Status: BEHIND; close once #133 merges. — https://github.com/edwardlthompson/continuum-calendar/pull/132
-- 🔲 [AGENT][CI] P2 — PR #140 (`packages/core`: minimatch, coverage-v8). Decision 2A (2026-12-28): no fix pushed; #133 removes minimatch from both lock trees. Status: BEHIND; after #133 merges, check whether alerts #96/#98 close, then close this PR if they do. — https://github.com/edwardlthompson/continuum-calendar/pull/140
-- 🔲 [AGENT][CI] P2 — PR #130 (root: minimatch, coverage-v8). Decision 2A (2026-12-28): no fix pushed; check whether #88/#90 close after #133 merges, then close if they do. Status: BEHIND. — https://github.com/edwardlthompson/continuum-calendar/pull/130
-- 🔲 [AGENT][CI] P2 — PR #141 (vitest 3.2.7 → 4.1.11). Decision 3A (2026-12-28): superseded by #133 (vitest 5), which conflicts with it. Status: BEHIND; close once #133 merges. — https://github.com/edwardlthompson/continuum-calendar/pull/141
-- 🔲 [AGENT][CI] P2 — PR #142 (`examples/web`: web-dependencies group, 8 updates). Decision 4A (2026-12-28): main merged in, no code change. Status: BLOCKED on CI; merge once green. — https://github.com/edwardlthompson/continuum-calendar/pull/142
-- 🔲 [AGENT][CI] P3 — PR #120 (`apps/desktop`: vite 8.3.3 → 8.4.6). Decision 5A (2026-12-28): conflict resolved, lockfile regenerated (commit bf5e46c). Status: BLOCKED on CI; merge once green. — https://github.com/edwardlthompson/continuum-calendar/pull/120
-- 🔲 [AGENT][CI] P3 — PR #136 (`examples/android`: androidx.core-ktx 1.19.1 → 1.20.0). Decision 4A (2026-12-28): main merged in, no code change. Status: BLOCKED on CI (the `Auto-merge` job fails because repo auto-merge is off; not required). — https://github.com/edwardlthompson/continuum-calendar/pull/136
-- 🔲 [AGENT][CI] P3 — PR #138 (`apps/desktop/src-tauri`: tauri-dependencies group, 4 updates). Decision 4A (2026-12-28): main merged in, no code change. Status: BLOCKED on CI (same `Auto-merge` job as #136). — https://github.com/edwardlthompson/continuum-calendar/pull/138
+> ✅ All 14 open alerts (#83–#98) cleared and all 9 Dependabot PRs + release PR #147 resolved on 2026-12-28 (archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md)). Live alert count: **0 open**.
 
 ## Dependencies (P2)
 
@@ -236,7 +207,7 @@ Synced from argus-runner (2026-11-18). Prefer YOLO maintain on the runner; keep 
 
 | Status | Venue | Task |
 |--------|-------|------|
-| ❌ | `[AUTO][CLOUD]` | Clear open Dependabot alerts — BLOCKED 2026-12-24: `gh api repos/edwardlthompson/continuum-calendar/dependabot/alerts?state=open` → 15 open (2 critical); 9 open fix PRs (#130–#137) behind 18 failing check-runs on 7bbd0c4; not merged. |
+| ✅ | `[AUTO][CLOUD]` | Clear open Dependabot alerts — CLEARED 2026-12-28 (`gh api repos/edwardlthompson/continuum-calendar/dependabot/alerts?state=open` → 0 open). |
 | ❌ | `[HUMAN][PC]` | Publish Android release asset (APK or AAB) — BLOCKED 2026-12-24: `gh release view v2.1.2 --json assets` → 0 assets; `dir /s /b *.apk` → none; no v2.2.0 tag; signing needs GOLDENPATH_UPLOAD_STORE_FILE; gated on red CI. |
 
 ```text

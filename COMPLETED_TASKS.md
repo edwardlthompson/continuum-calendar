@@ -2,6 +2,19 @@
 
 > Archive of finished BUILD_PLAN items.
 
+## Dependabot Alerts & PR Close-out (2026-12-28)
+
+> Cleared all 14 open Dependabot alerts (`gh api repos/edwardlthompson/continuum-calendar/dependabot/alerts?state=open` → 0 open) and merged/closed all 9 open Dependabot PRs plus release PR #147.
+
+- ✅ [AGENT][CI] P1 — Merged PR #147 (`chore(release): bump app version to 2.2.1`).
+- ✅ [AGENT][CI] P1 — Merged PR #133 (`packages/core` + root lockfile: tinypool 2.1.2+, @vitest/coverage-v8, vitest 5), clearing all 14 Dependabot alerts (#83, #84, #85, #86, #87, #88, #90, #91, #92, #93, #94, #95, #96, #98).
+- ✅ [AGENT][CI] P2 — Merged PR #142 (`examples/web`: web-dependencies group, 8 updates).
+- ✅ [AGENT][CI] P3 — Merged PR #138 (`apps/desktop/src-tauri`: tauri-dependencies group, 4 updates).
+- ✅ [AGENT][CI] P3 — Merged PR #136 (`examples/android`: `androidx.core:core-ktx` 1.19.1 → 1.20.0).
+- ✅ [AGENT][CI] P3 — Landed PR #120 (`apps/desktop`: `vite` → `^8.4.6` + lockfiles regenerated after #147 version-bump conflict) and closed #120.
+- ✅ [AGENT][CI] P2 — Closed PRs #132, #141, #130, and #140 as superseded by #133 (all vitest and minimatch alerts cleared).
+- ✅ [AGENT][LOCAL] Hardened `.github/workflows/dependabot-automerge.yml` to fall through with a notice when repo auto-merge is disabled.
+
 ## Continuum Implementation Brief — All Phases Complete (2026-12-23)
 
 > Full execution of the review remediation brief: verification gate, sync engine rewrite, encryption, and OAuth hardening.
