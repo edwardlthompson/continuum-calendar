@@ -304,6 +304,12 @@ tasks.matching { it.name.startsWith("preBuild") || it.name == "preBuild" }.confi
     dependsOn(patchFossifyCommons)
 }
 
+tasks.register("compileDebugKotlin") {
+    group = "verification"
+    description = "Compiles the default FOSS debug Kotlin sources."
+    dependsOn("compileFossDebugKotlin")
+}
+
 dependencies {
     implementation(libs.fossify.commons)
     implementation(libs.androidx.constraintlayout)
