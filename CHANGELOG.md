@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.3](https://github.com/edwardlthompson/continuum-calendar/compare/v2.2.2...v2.2.3) (2026-12-28)
+
+
+### Changed
+
+* **lint:** add root ruff.toml matching examples/python ([ef41951](https://github.com/edwardlthompson/continuum-calendar/commit/ef419514eaec18bd1dc5d49fbca318623216d9e5))
+
 ## [Unreleased]
 
 ## [2.2.2](https://github.com/edwardlthompson/continuum-calendar/compare/v2.2.1...v2.2.2) (2026-12-28)
