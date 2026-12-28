@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
 ## [2.2.2](https://github.com/edwardlthompson/continuum-calendar/compare/v2.2.1...v2.2.2) (2026-12-28)
 
 
@@ -25,8 +27,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * **mobile:** alias compileDebugKotlin to compileFossDebugKotlin ([70f48db](https://github.com/edwardlthompson/continuum-calendar/commit/70f48db36e2979df7b5c7a3eb835c9d04a08a39f))
 * **release:** bump app version to 2.2.1 ([#147](https://github.com/edwardlthompson/continuum-calendar/issues/147)) ([98bfd1f](https://github.com/edwardlthompson/continuum-calendar/commit/98bfd1f3d375611411c6f9b070d34eb9dc573caa))
 * **release:** bump app version to 2.2.2, zbus 5.19.1, close build plan rows ([9f30cd7](https://github.com/edwardlthompson/continuum-calendar/commit/9f30cd79bd04fa1a91c417789c8f0ec04b4e042c))
-
-## [Unreleased]
 
 ## [2.2.1](https://github.com/edwardlthompson/continuum-calendar/compare/v2.2.0...v2.2.1) (2026-12-28)
 
