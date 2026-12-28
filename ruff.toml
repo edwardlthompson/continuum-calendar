@@ -1,0 +1,12 @@
+line-length = 100
+target-version = "py311"
+extend-exclude = [
+    ".cursor",
+    "scripts",
+    "tests",
+    "apps/desktop/scripts",
+    "temp_*.py",
+]
+
+[lint]
+select = ["E", "F", "I", "UP", "B"]
