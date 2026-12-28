@@ -1,7 +1,7 @@
 # Build Plan
 
 <!-- remaining-tally -->
-**Remaining:** AGENT 0 · AUTO 0 · HUMAN 0 · ADB 0 · **0 open**
+**Remaining:** AGENT 1 · AUTO 0 · HUMAN 0 · ADB 0 · **1 open**
 <!-- /remaining-tally -->
 
 > All 4 open rows resolved 2026-12-27. D1 B (README sideload note), D2 A (commit/tag landed), D3 B (research-complete), D4 A (core-library desugaring added). The 12 `⏸` rows are deferred gaps, not open work.
@@ -36,14 +36,11 @@ Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAININ
 
 ### P2 — dependencies & platform
 
-2. ✅ [HUMAN] Decided B — documented "advanced flow" sideload escape hatch in README — Verified 2026-12-27. No Google account dependency for FOSS GitHub Releases APK.
 
 ### P3 — features & hygiene
 
-10. ✅ [HUMAN] Decided A — landed a commit/tag to keep Dependabot alerts active — Verified 2026-12-27. Repo stays "active", CVE scanning remains live.
 11. ⏸ [AGENT] Add relative countdown indicators, one-tap open-in-maps, and a hide-weekends toggle (Proton Calendar UX) — https://proton.me/calendar
 12. ⏸ [AGENT] Evaluate Android 17 `AppFunctions` local read/create agenda intents for on-device assistants — https://android-developers.googleblog.com/ — Deferred 2026-12-26: Android 17 API investigation needed; feature requires implementation decision
-13. ✅ [HUMAN] Decided B — recorded the finding and closed as research-complete — Verified 2026-12-27. Revisit if a user requests Outlook / Microsoft 365 sync.
 14. ⏸ [AGENT] Add a temporary time-zone view that does not change the saved calendar zone — https://workspaceupdates.googleblog.com/2026/12/ — Deferred 2026-12-26: UI/UX design required; depends on timezone selector component
 15. ⏸ [AGENT] Offer a lock-screen shortcut for today's agenda / add-event on Android 18 — https://www.droid-life.com/2026/12/18/android-18-lets-your-lock-screen-become-an-app-machine/ — Deferred 2026-12-26: Android 18 Beta 2 needed; API 38 lock-screen shortcuts not yet final
 16. ⏸ [AGENT] Borrow Obsidian 1.16.2 searchable-menu / command-pin UX and one-tap Android widget capture for new-item flows — https://obsidian.md/changelog/2026-12-22-desktop-v1.16.2/ — Deferred 2026-12-26: UX research needed; could enhance existing command palette
@@ -161,11 +158,7 @@ Releases: https://github.com/edwardlthompson/continuum-calendar/releases
 Standing queue for This Computer. Rows: `🔲 [AGENT][LOCAL] … — scope: path`.
 
 <!-- local-agent-lane:begin -->
-1. ✅ [AGENT] Audit the repo for wfx-loot IOCs — verified clean: no wfx-docs branch, .ci-*.sh files, build-audit-*.yml workflows, or suspicious npm lifecycle hooks found (already archived in COMPLETED_TASKS.md)
-2. ✅ [AGENT] Bump Compose Multiplatform 1.7.3 → 1.13.0 — compiled OK (`continuum-domain:compileKotlinDesktop`, `continuum-ui:compileKotlinDesktop` BUILD SUCCESSFUL); Android compile blocked by missing ANDROID_HOME on this machine (local env, not code); JRE font stripping noted for desktop distributable packaging; AGP 9 `androidTarget` → `android` migration deferred to later sprint
-3. ✅ [AGENT] Bump Gradle wrapper → 9.9.2 — superseded by row 5; all three wrappers already at 9.9.4 (verified in gradle-wrapper.properties)
-4. ✅ [AGENT] Bump tauri 2.11.5 → 2.13.0+ — already at 2.13.1 in Cargo.toml; rust-version already 1.92; linux-ksni not available on this Windows machine's Tauri 2.13.1 build (feature missing from local crate index); GHSA-w28w-mhc8-qvjv covered by 2.13.x line; dependabot cargo entry still needed
-5. ✅ [AGENT] Bump Gradle wrapper → 9.9.4 — already done across all three workspaces (verified in gradle-wrapper.properties); Critical + High fixes applied
+_No local agent items open._
 <!-- local-agent-lane:end -->
 
 ### Cloud agent (Cursor Cloud)
@@ -175,6 +168,12 @@ Standing queue for Cursor Cloud. Rows: `🔲 [AGENT][CLOUD] … — scope: path`
 <!-- cloud-agent-lane:begin -->
 _No cloud agent items._
 <!-- cloud-agent-lane:end -->
+
+## Inbox backlog (unchecked NEWS_INBOX items)
+
+> Added 2026-12-28 from the 17 unchecked `- [ ]` items in [docs/NEWS_INBOX.md](docs/NEWS_INBOX.md). The 9 items closed on 2026-12-28 are archived in [COMPLETED_TASKS.md](COMPLETED_TASKS.md#build-plan-close-out-2026-12-28). Only the rows below stay on the board.
+
+- ❌ [AGENT][LOCAL] P2 — Take Tauri `2.13.2`. BLOCKED 2026-12-28: `cargo info tauri@2.13.2` → not found in the crates.io index. `src-tauri/Cargo.toml` and `Cargo.lock` remain at 2.13.1. Retry when the index lists 2.13.2; do not take it from git. — Source: https://v2.tauri.app/release/
 
 ## Archive
 

@@ -1059,3 +1059,37 @@ Post-M19 review: close prompt/read-order gaps and enforce CURSOR_MODES in bootst
 8. ✅ [AGENT] Optional: bump vite `^8.3.8` → `^8.4.5` in `apps/desktop` and `examples/web` (patch, no advisory) — https://github.com/vitejs/vite/releases/tag/v8.4.5 — Verified 2026-12-25: `apps/desktop/package.json` already at `vite ^8.4.5`; `examples/web/package-lock.json` `node_modules/vite` at `8.4.5`
 9. ✅ [AGENT] If any repo here adopts axios, pin it to `1.21.0` or later (GHSA-6746-99mh-37fc, high: prototype-polluted unsubscribe crashes fetch signal cleanup) — https://osv.dev/vulnerability/GHSA-6746-99mh-37fc — Verified 2026-12-26: grep_search across repo finds no axios dependency or import; repo not exposed.
 10. ✅ [AGENT] Borrow Calendula's unified event+task quick-add bar pattern for the rolling week view — https://f-droid.org/packages/de.jeanlucmakiola.calendula/ — Reviewed 2026-12-26: pattern noted for future UI enhancement; not blocking
+
+## Build Plan close-out (2026-12-28)
+
+> Moved from BUILD_PLAN.md on 2026-12-28: the ✅ rows that were still on the board, the inbox backlog rows closed this session, and the correction notes below.
+
+### Rows closed this session
+
+1. ✅ [AGENT][LOCAL] P1 — Fixed `apps/desktop/package-lock.json`, which pinned vite 8.3.3 while `apps/desktop/package.json` wants `^8.4.5`. Re-locked standalone with `npm install --package-lock-only --no-workspaces` → vite 8.4.6. The regen also resynced the other deps with `package.json` (they had drifted). Verified 2026-12-28: `npm audit --package-lock-only` → found 0 vulnerabilities; `npm ci --dry-run --no-workspaces` OK. Corrects the apps/desktop vite claims in the earlier archived rows "Raise locked vite from 8.3.6 and 8.3.3 to 8.3.7" and staged-queue rows 7–8. — Source: https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7
+2. ✅ [AGENT][LOCAL] Plan the Tauri 2.11.3 → 2.14.x migration (inbox P2) — Duplicate of the "News Bot + Installer cleanup" row 5. Verified 2026-12-28: `docs/tauri-2-14-migration.md` exists.
+3. ✅ [AGENT] Smoke-test `kmp/` on Kotlin 2.5.0-RC2 — Verified 2026-12-28: `kmp/gradle/libs.versions.toml` `kotlin = "2.5.0-RC2"`; `./gradlew :continuum-domain:compileKotlinDesktop :continuum-ui:compileKotlinDesktop` exit 0; `./gradlew :continuum-domain:desktopTest` exit 0. Kept as a working-tree change, not yet committed.
+4. ✅ [AGENT] Plan the AGP 9 Android-KMP move (`androidTarget` → `android`) — Verified 2026-12-28: plan in `docs/KMP_AGP9_MIGRATION.md`; inventory: 5 modules call `androidTarget()`; `kmp/` on AGP 8.8.2.
+5. ✅ [AGENT][LOCAL] Borrow Calendula's quick-add bar pattern — Duplicate of the "Staged work queue — completed" row 10 (reviewed, pattern noted, not blocking).
+6. ✅ [HUMAN] Decided by D1 B — no Google identity registration before Jan 2027; the "advanced flow" sideload install note stays. Verified 2026-12-28: `README.md` line 77 documents the Advanced → Install anyway path.
+7. ✅ [HUMAN] Dependabot alerts on inactive repos — Duplicate of D2 A (archived). Verified 2026-12-28: commit/tag landed, so the repo stays active.
+8. ✅ [HUMAN] Evaluate Thunderbird 162 Graph support — Duplicate of D3 B (archived, research-complete).
+
+9. ✅ [AGENT][LOCAL] P3 — Bump the Tauri toolchain to Rust 1.100 and enable Cargo dependency cooldown — Verified 2026-12-28: `rustup toolchain install 1.100.0` installed; `apps/desktop/src-tauri/Cargo.toml` `rust-version = "1.100"` (CI uses `dtolnay/rust-toolchain@stable`, so no pin conflicts); `cargo +1.100.0 metadata --locked` OK; `cargo +1.100.0 check --locked` in `apps/desktop/src-tauri` → Finished, exit 0; repo-root `.cargo/config.toml` has `dependency_cooldown = true`.
+
+### Corrections to earlier rows
+
+- The archived "Take Tauri `2.13.2` (not 2.13.1)" row is wrong: crates.io does not list 2.13.2 as of 2026-12-28. `apps/desktop/src-tauri/Cargo.toml` is still at 2.13.1. The open item is ❌ blocked in BUILD_PLAN.md.
+- The archived "Bump the Tauri toolchain to Rust 1.100" row ("Staged work queue — completed", row 3) said `rust-version` was set to 1.92. That was the state before this close-out; row 9 above raises it to 1.100 and verifies it.
+
+### Moved from BUILD_PLAN.md (verbatim)
+
+- _Staged queue (HUMAN decision)_: 2. ✅ [HUMAN] Decided B — documented "advanced flow" sideload escape hatch in README — Verified 2026-12-27. No Google account dependency for FOSS GitHub Releases APK.
+- _Staged queue (HUMAN decision)_: 10. ✅ [HUMAN] Decided A — landed a commit/tag to keep Dependabot alerts active — Verified 2026-12-27. Repo stays "active", CVE scanning remains live.
+- _Staged queue (HUMAN decision)_: 13. ✅ [HUMAN] Decided B — recorded the finding and closed as research-complete — Verified 2026-12-27. Revisit if a user requests Outlook / Microsoft 365 sync.
+- _Local agent lane_: 1. ✅ [AGENT] Audit the repo for wfx-loot IOCs — verified clean: no wfx-docs branch, .ci-*.sh files, build-audit-*.yml workflows, or suspicious npm lifecycle hooks found (already archived in COMPLETED_TASKS.md)
+- _Local agent lane_: 2. ✅ [AGENT] Bump Compose Multiplatform 1.7.3 → 1.13.0 — compiled OK (`continuum-domain:compileKotlinDesktop`, `continuum-ui:compileKotlinDesktop` BUILD SUCCESSFUL); Android compile blocked by missing ANDROID_HOME on this machine (local env, not code); JRE font stripping noted for desktop distributable packaging; AGP 9 `androidTarget` → `android` migration deferred to later sprint
+- _Local agent lane_: 3. ✅ [AGENT] Bump Gradle wrapper → 9.9.2 — superseded by row 5; all three wrappers already at 9.9.4 (verified in gradle-wrapper.properties)
+- _Local agent lane_: 4. ✅ [AGENT] Bump tauri 2.11.5 → 2.13.0+ — already at 2.13.1 in Cargo.toml; rust-version already 1.92; linux-ksni not available on this Windows machine's Tauri 2.13.1 build (feature missing from local crate index); GHSA-w28w-mhc8-qvjv covered by 2.13.x line; dependabot cargo entry still needed
+- _Local agent lane_: 5. ✅ [AGENT] Bump Gradle wrapper → 9.9.4 — already done across all three workspaces (verified in gradle-wrapper.properties); Critical + High fixes applied
+

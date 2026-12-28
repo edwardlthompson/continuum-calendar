@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.1](https://github.com/edwardlthompson/continuum-calendar/compare/v2.2.0...v2.2.1) (2026-12-28)
+
+
+### Fixed
+
+* **ci:** unblock main CI and triage News Bot inbox ([#143](https://github.com/edwardlthompson/continuum-calendar/issues/143)) ([ba5883e](https://github.com/edwardlthompson/continuum-calendar/commit/ba5883ebc9c719f652affacefef534e34f43fe68))
+* **tests:** derive release version parity from .template-version ([#145](https://github.com/edwardlthompson/continuum-calendar/issues/145)) ([b467e3e](https://github.com/edwardlthompson/continuum-calendar/commit/b467e3e9ac98887412d43caa7fc5f164ec7a6006))
+
+
+### Changed
+
+* **build-plan:** close open items and bump vite, rust-version, kotlin ([#144](https://github.com/edwardlthompson/continuum-calendar/issues/144)) ([5975d93](https://github.com/edwardlthompson/continuum-calendar/commit/5975d93a9708737cc1960b7f82fe49316db4549b))
+* **deps:** Bump the github-actions group across 1 directory with 2 updates ([#137](https://github.com/edwardlthompson/continuum-calendar/issues/137)) ([e1444ae](https://github.com/edwardlthompson/continuum-calendar/commit/e1444ae786279791f1e4a87e458400d727bd604b))
+* **deps:** Bump the node-dependencies group across 1 directory with 5 updates ([#139](https://github.com/edwardlthompson/continuum-calendar/issues/139)) ([436195f](https://github.com/edwardlthompson/continuum-calendar/commit/436195f373daca074105de3981184b7e54cb3543))
+
 ## [2.1.2](https://github.com/edwardlthompson/continuum-calendar/compare/v2.1.1...v2.1.2) (2026-11-22)
 
 
