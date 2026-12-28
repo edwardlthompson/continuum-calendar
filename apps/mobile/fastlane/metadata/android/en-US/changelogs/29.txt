@@ -1,0 +1,4 @@
+Continuum Calendar 2.2.2 (29)
+
+• Security: zbus 5.19.1 (desktop), test tooling updates
+• Dependency and CI maintenance

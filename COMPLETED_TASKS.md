@@ -2,6 +2,14 @@
 
 > Archive of finished BUILD_PLAN items.
 
+## Final board close-out and 2.2.2 prep (2026-12-28)
+
+- ✅ [AGENT][LOCAL] P1 — `serde_json` is at 1.0.157 in `apps/desktop/src-tauri/Cargo.lock`. `cargo audit` reported no `serde_json` advisory. It did report RUSTSEC-2026-0724 (`zbus` 5.19.0), fixed by `cargo update -p zbus` → 5.19.1; audit then showed 0 vulnerabilities (4 allowed warnings). — Source: https://rustsec.org/advisories/RUSTSEC-2026-0724
+- ✅ [AGENT][LOCAL] P2 — GHSA-q375-c72j-q2hj (node `tar`): no tracked `package-lock.json` contains a `node_modules/tar` entry, so nothing to bump. — Source: https://github.com/isaacs/node-tar/security/advisories/GHSA-q375-c72j-q2hj
+- ✅ [AGENT] Sprint 55 (ship Android GitHub Release) — `gh release view v2.2.1` lists `calendar-2.2.1-foss-release.apk`, signed by the `android-signed-foss` workflow. Closes the Argus "Publish Android release asset" row too.
+- ✅ [AUTO][CLOUD] Argus chore: clear open Dependabot alerts — 0 open on 2026-12-28.
+- ✅ [AGENT] Bumped desktop and Android app version to 2.2.2 (versionCode 29).
+
 ## Dependabot Alerts & PR Close-out (2026-12-28)
 
 > Cleared all 14 open Dependabot alerts (`gh api repos/edwardlthompson/continuum-calendar/dependabot/alerts?state=open` → 0 open) and merged/closed all 9 open Dependabot PRs plus release PR #147.

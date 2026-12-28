@@ -79,8 +79,6 @@ Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAININ
 > All completed News Bot rows archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md) (2026-12-24). Photo Picker row paused.
 
 1. ⏸ [AGENT] Adopt the Android 18 Beta 2 Photo Picker inline camera tile (onCameraButtonClicked) for event-photo attachments, and accept the picker's native HEIF-to-JPEG conversion (EXIF preserved) instead of decoding HEIF in-app. Paused 2026-12-24: needs Android code, outside this run's allowed paths; the Beta 2 platform folder is installed but the ApiLevel line reads 37.2, so the build match is unconfirmed. — Label: [AGENT][LOCAL] · Priority: P3 · https://developer.android.com/about/versions/18/release-notes
-- [ ] Bump `serde_json` to `1.0.157+` in `Cargo.lock` and run `cargo audit` to clear RUSTSEC-2026-0650/0649/0659. — Label: [AGENT][LOCAL] · Priority: P1 · https://rustsec.org/advisories/RUSTSEC-2026-0650
-- [ ] Ensure transitive `tar` resolves to `8.2.1+` on the next npm install (GHSA-q375-c72j-q2hj Windows path bypass). — Label: [AGENT][LOCAL] · Priority: P2 · https://github.com/isaacs/node-tar/security/advisories/GHSA-q375-c72j-q2hj
 
 
 ## Installer & Auto-Updater (P2)
@@ -111,51 +109,7 @@ Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAININ
 
 Monday crons + Dependabot. Deferred: glib in desktop Cargo.lock (stay off GTK4).
 
-<!-- argus-android-release-sprint:begin -->
-### Sprint 55 — Ship Android GitHub Release
 
-<!-- parallel_exception: single Android release task; no parallel agent rows -->
-
-Numbered rows so child `/build` (parse_board_queue) picks them up. **Not** under Archive lanes.
-
-1. ✅ [AGENT] Added core-library desugaring (`com.android.tools:desugar_jdk_libs:2.1.5`) to `examples/android/app/build.gradle.kts`, resolving the 74 `NewApi` errors — Verified 2026-12-27. Documented sideload "advanced flow" in README per D1 B. Ready for release-sign once `GOLDENPATH_UPLOAD_STORE_FILE` is set on CI.
-
-### Parallel
-
-| ID | Owner | Scope | Status |
-|----|-------|-------|--------|
-| 1 | agent-1 | `examples/android/` | 🔲 |
-
-#### Agent instructions (release row)
-
-```text
-Repo: edwardlthompson/continuum-calendar
-Goal: Latest GitHub Release must include a real Android binary (.apk and/or .aab).
-
-Why: Latest release has SBOMs only — attach Android binaries (check apps/mobile if that is the ship path).
-
-Steps:
-1) Read AGENT.md + Android docs. Prefer gradle under `examples/android/`.
-2) Use existing signing (local keystore / repo CI secrets). Do not invent Play Store upload.
-3) From `examples/android` (or documented root):
-     ./gradlew assembleRelease
-     ./gradlew bundleRelease
-4) Outputs: app/build/outputs/apk/ and app/build/outputs/bundle/.
-5) Prefer this repo's /ship or Release Please flow if documented; else:
-     gh release list -R edwardlthompson/continuum-calendar --limit 3
-     gh release create <TAG> --generate-notes -R edwardlthompson/continuum-calendar
-     gh release upload <TAG> <apk> [<aab>] -R edwardlthompson/continuum-calendar --clobber
-6) Expected names: *-release.apk / *.aab
-7) Gate:
-     gh release view <TAG> -R edwardlthompson/continuum-calendar --json assets --jq ".assets[].name"
-   At least one asset must end with .apk or .aab.
-8) Mark the BUILD_PLAN release row ✅; note tag + asset names.
-
-No force-push to main. No committing binaries into git.
-```
-
-Releases: https://github.com/edwardlthompson/continuum-calendar/releases
-<!-- argus-android-release-sprint:end -->
 
 ### Local agent (This Computer)
 
@@ -203,17 +157,5 @@ _No template gaps; .template-version matches upstream (or template maintainer N/
 <!-- argus-portfolio-chores:start -->
 ## Argus portfolio chores
 
-Synced from argus-runner (2026-11-18). Prefer YOLO maintain on the runner; keep these until cleared.
-
-| Status | Venue | Task |
-|--------|-------|------|
-| ✅ | `[AUTO][CLOUD]` | Clear open Dependabot alerts — CLEARED 2026-12-28 (`gh api repos/edwardlthompson/continuum-calendar/dependabot/alerts?state=open` → 0 open). |
-| ❌ | `[HUMAN][PC]` | Publish Android release asset (APK or AAB) — BLOCKED 2026-12-24: `gh release view v2.1.2 --json assets` → 0 assets; `dir /s /b *.apk` → none; no v2.2.0 tag; signing needs GOLDENPATH_UPLOAD_STORE_FILE; gated on red CI. |
-
-```text
-Repo: edwardlthompson/continuum-calendar
-1) Squash-merge green Dependabot PRs (incl. android-dependencies when green).
-2) Attach signed APK/AAB to GitHub Release.
-Gate: alerts 0; .apk/.aab on release.
-```
+> ✅ Dependabot alerts and Android release asset rows archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md).
 <!-- argus-portfolio-chores:end -->
