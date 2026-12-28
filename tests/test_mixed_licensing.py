@@ -34,11 +34,18 @@ class MixedLicensingTests(unittest.TestCase):
 
     def test_fastlane_changelog_matches_version_code(self) -> None:
         props = (ROOT / "apps" / "mobile" / "gradle.properties").read_text(encoding="utf-8")
-        self.assertIn("VERSION_NAME=1.0.0", props)
-        self.assertIn("VERSION_CODE=26", props)
-        log = ROOT / "apps" / "mobile" / "fastlane" / "metadata" / "android" / "en-US" / "changelogs" / "26.txt"
-        self.assertTrue(log.is_file(), "missing Fastlane changelog for versionCode 26")
-        self.assertIn("1.0.0", log.read_text(encoding="utf-8"))
+        values = dict(
+            line.split("=", 1)
+            for line in props.splitlines()
+            if line.startswith(("VERSION_NAME=", "VERSION_CODE="))
+        )
+        version_name = values["VERSION_NAME"]
+        version_code = values["VERSION_CODE"]
+        self.assertRegex(version_name, r"^\d+\.\d+\.\d+$")
+        self.assertRegex(version_code, r"^\d+$")
+        log = ROOT / "apps" / "mobile" / "fastlane" / "metadata" / "android" / "en-US" / "changelogs" / f"{version_code}.txt"
+        self.assertTrue(log.is_file(), f"missing Fastlane changelog for versionCode {version_code}")
+        self.assertIn(version_name, log.read_text(encoding="utf-8"))
 
     def test_fastlane_en_us_copy_is_present_and_short(self) -> None:
         base = ROOT / "apps" / "mobile" / "fastlane" / "metadata" / "android" / "en-US"

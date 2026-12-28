@@ -137,3 +137,37 @@ Option 2 in Iris (CI-11) is not built.
 - 🔲 [AGENT] **CI-9** Bearer token in the token vault, constant-time compare, never logged (option 2, later). Scope: apps/desktop/src-tauri/src/token_vault.rs
 - 🔲 [AGENT] **CI-10** `GET /v1/status` and `GET /v1/events` with a 62-day cap (option 2, later). Scope: apps/desktop/src-tauri
 - 🔲 [AGENT] **CI-11** Iris HTTP mode for the continuum connector (option 2, later). This row is in the Iris repo: BUILD_PLAN in Iris.
+
+## Acceptance criteria
+
+- The Continuum side publishes `continuum.ics` and its sidecar atomically; Iris never reads a partial file.
+- The ICS window is 30 days back and 60 days forward, with recurrences expanded in Continuum.
+- A failed sync leaves the previous snapshot and `lastSyncedAt` untouched, so Iris reports staleness.
+- The loopback endpoint (option 2) binds only to `127.0.0.1` and rejects a wrong `Host` header.
+
+## Smoke scenario
+
+1. Enable "Publish calendar for Iris", make a local edit, and confirm `.ics` and `.meta.json` are rewritten together.
+2. Ask Iris for `calendar_events` from the Continuum source; the answer includes the last-sync age.
+3. Stop syncing for two hours; Iris warns the events may be out of date.
+
+## Container map
+
+| Layer | Path |
+|-------|------|
+| ICS snapshot builder | `apps/desktop/src/services/icsSnapshot.ts` (new) |
+| Atomic publisher command | `apps/desktop/src-tauri` (new command) |
+| Sync-loop hook | `apps/desktop/src/services/syncService.ts` |
+| Publish setting | `apps/desktop/src/settings` |
+
+## Tests
+
+Automated: no
+
+This is a handoff plan for work that is not started in this repo; the acceptance criteria list the tests CI-1 through CI-10 must add when each row is implemented.
+
+## Fallback validation
+
+```
+bash scripts/check-feature-specs.sh && bash scripts/validate-template-index.sh
+```

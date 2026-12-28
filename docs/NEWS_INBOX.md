@@ -12,8 +12,8 @@ A Cursor planning agent should review these items and fold the useful ones into 
 
 **Tasks for the planning agent**
 
-- [ ] Bump Tauri toolchain to Rust 1.100 and enable dependency cooldown — Supply-chain hardening for the desktop app. Label: `[AGENT]` · Priority: P3 · https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/
-- [ ] Plan Kotlin upgrade path (2.3 -> 2.5) and Gradle 9.9.1 — Android side is two minors behind the incoming 2.5. Label: `[AGENT]` · Priority: P3 · https://github.com/JetBrains/kotlin/releases/tag/v2.5.0-RC
+- [ ] Bump Tauri toolchain to Rust 1.100 and enable dependency cooldown — Supply-chain hardening for the desktop app. Label: `[AGENT]` · Priority: P3 · https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/ (triaged 2026-12-27: open, P3 backlog. rust-version is 1.92; no cargo cooldown configured yet)
+- [x] Plan Kotlin upgrade path (2.3 -> 2.5) and Gradle 9.9.1 — Android side is two minors behind the incoming 2.5. Label: `[AGENT]` · Priority: P3 · https://github.com/JetBrains/kotlin/releases/tag/v2.5.0-RC (triaged 2026-12-27: superseded. kmp/ is already on Kotlin 2.5.0-RC and apps/mobile on 2.4.20; remaining work is in the Kotlin 2.5 smoke-test and AGP items)
 
 ## 2026-11-14
 
@@ -48,7 +48,7 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 **Tasks for the planning agent**
 
 - [x] Bump the Gradle wrapper 9.6.1 (apps/mobile), 9.7.1 (kmp), 9.9.0 (examples/android) to 9.9.2 and commit the regenerated wrapper jar and distributionSha256Sum — the patch fixes four High build-tool vulnerabilities (SFTP host keys, snapshot dependency verification, TestKit temp dir, daemon registry). It also picks up the 9.3 Critical version-catalog code-execution fix this wrapper lacks. Run ./gradlew wrapper --gradle-version=<ver> in each wrapper (apps/mobile/gradle/wrapper/, kmp/gradle/wrapper/, examples/android/gradle/wrapper/). Label: `[AGENT]` · Priority: P2 · https://docs.gradle.org/9.9.2/release-notes.html (synced to BUILD_PLAN)
-- [ ] Decide whether to verify your identity and register this app with Google before January 2027 — if yes, create an Android Developer Console account and register the package name(s) with the SHA-256 of the GitHub Releases signing key (plus F-Droid's key if F-Droid re-signs it); if no, add an "advanced flow" install note to the README. The app is sideloaded (GitHub Releases/Obtainium/F-Droid), exactly the installs the rollout gates, and this is a personal identity/policy call. Label: `[HUMAN]` · Priority: P2 · https://developer.android.com/blog/posts/android-developer-verification-2027 (inbox only: no /build-parsed human group on this board)
+- [ ] Decide whether to verify your identity and register this app with Google before January 2027 — if yes, create an Android Developer Console account and register the package name(s) with the SHA-256 of the GitHub Releases signing key (plus F-Droid's key if F-Droid re-signs it); if no, add an "advanced flow" install note to the README. The app is sideloaded (GitHub Releases/Obtainium/F-Droid), exactly the installs the rollout gates, and this is a personal identity/policy call. Label: `[HUMAN]` · Priority: P2 · https://developer.android.com/blog/posts/android-developer-verification-2027 (inbox only: no /build-parsed human group on this board) (triaged 2026-12-27: [HUMAN] decision, awaiting Edward)
 - [x] Bump tauri to 2.11.6 or later (latest 2.12.7) in apps/desktop/src-tauri Cargo.toml/Cargo.lock, smoke the desktop app, and add a cargo entry for apps/desktop/src-tauri to .github/dependabot.yml — the High-severity IPC ACL bypass affects the locked 2.11.5, and Dependabot can't see it (or any other Rust update here). Label: `[AGENT]` · Priority: P2 · https://github.com/tauri-apps/tauri/security/advisories/GHSA-w28w-mhc8-qvjv (synced to BUILD_PLAN)
 
 ## 2026-11-25
@@ -67,7 +67,7 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 
 **Tasks for the planning agent**
 
-- [ ] Smoke-test kmp/ on Kotlin 2.5.0-RC2 in a branch — The same K/N Compose fixes apply to the KMP track. Label: `[AGENT]` · Priority: P3 · https://github.com/JetBrains/kotlin/releases/tag/v2.5.0-RC2
+- [ ] Smoke-test kmp/ on Kotlin 2.5.0-RC2 in a branch — The same K/N Compose fixes apply to the KMP track. Label: `[AGENT]` · Priority: P3 · https://github.com/JetBrains/kotlin/releases/tag/v2.5.0-RC2 (triaged 2026-12-27: open, P3. kmp/ is on 2.5.0-RC, not RC2)
 
 ## 2026-11-28
 
@@ -77,7 +77,7 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 
 **Tasks for the planning agent**
 
-- [ ] Use Gradle 9.9.3 rather than 9.9.2 when doing the open wrapper bump — 9.9.3 has the same security fixes plus a Windows startup regression fix, so one bump covers both. Label: `[AGENT]` · Priority: P3 · https://github.com/gradle/gradle/releases/tag/v9.9.3 (BUILD_PLAN row left unchanged)
+- [x] Use Gradle 9.9.3 rather than 9.9.2 when doing the open wrapper bump — 9.9.3 has the same security fixes plus a Windows startup regression fix, so one bump covers both. Label: `[AGENT]` · Priority: P3 · https://github.com/gradle/gradle/releases/tag/v9.9.3 (BUILD_PLAN row left unchanged) (triaged 2026-12-27: superseded. All wrappers are on 9.9.4, which includes the 9.9.3 fixes)
 
 ## 2026-11-29
 
@@ -107,7 +107,7 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 
 **Tasks for the planning agent**
 
-- [ ] If the Compose Multiplatform 1.13.0 upgrade goes to Kotlin 2.5.0, raise AGP from 8.7.3 to at least 8.8.2 in the same change and plan the later move to AGP 9 with Google's Android-KMP library plugin (`androidTarget` → `android`, deprecated pairing in 2.5.0) — AGP 8.7.3 is below Kotlin 2.5.0's minimum supported version, so a Kotlin-only bump would leave the build on an unsupported pairing. Label: `[AGENT]` · Priority: P3 · https://kotlinlang.org/docs/whatsnew25.html
+- [ ] If the Compose Multiplatform 1.13.0 upgrade goes to Kotlin 2.5.0, raise AGP from 8.7.3 to at least 8.8.2 in the same change and plan the later move to AGP 9 with Google's Android-KMP library plugin (`androidTarget` → `android`, deprecated pairing in 2.5.0) — AGP 8.7.3 is below Kotlin 2.5.0's minimum supported version, so a Kotlin-only bump would leave the build on an unsupported pairing. Label: `[AGENT]` · Priority: P3 · https://kotlinlang.org/docs/whatsnew25.html (triaged 2026-12-27: partly done. kmp/ AGP is 8.8.2; the AGP 9 / android-KMP plugin move is still open)
 
 ## 2026-12-04
 
@@ -117,7 +117,7 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 
 **Tasks for the planning agent**
 
-- [ ] When the Compose Multiplatform 1.13.0 / Kotlin upgrade lands in kmp/, bump kotlinx-serialization 1.7.3 to 1.13.0 in the same change, and raise apps/mobile from Kotlin 2.3.10 to at least 2.4.20 — the Kotlin bump alone leaves the JSON nesting DoS, and apps/mobile is on its own catalog that the kmp/ row does not touch. Label: `[AGENT]` · Priority: P3 · https://blog.jetbrains.com/kotlin/2026/12/kotlin-ecosystem-security-digest-1-copy/
+- [x] When the Compose Multiplatform 1.13.0 / Kotlin upgrade lands in kmp/, bump kotlinx-serialization 1.7.3 to 1.13.0 in the same change, and raise apps/mobile from Kotlin 2.3.10 to at least 2.4.20 — the Kotlin bump alone leaves the JSON nesting DoS, and apps/mobile is on its own catalog that the kmp/ row does not touch. Label: `[AGENT]` · Priority: P3 · https://blog.jetbrains.com/kotlin/2026/12/kotlin-ecosystem-security-digest-1-copy/ (triaged 2026-12-27: done. kmp/ kotlinx-serialization is 1.13.0; apps/mobile Kotlin is 2.4.20)
 
 ## 2026-12-09
 
@@ -128,8 +128,8 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 
 **Tasks for the planning agent**
 
-- [ ] Pin CI Node (node-version "22") to 22.24.0 for the 9 December 2026 Node.js security release (high: CVE-2026-143941, CVE-2026-143942, CVE-2026-143943, CVE-2026-143948). — Label: [AGENT][LOCAL] · Priority: P1 · https://nodejs.org/en/blog/vulnerability/december-2026-security-releases
-- [ ] Refresh the lockfile so Vite resolves 8.4.2 inside the existing ^8.3 range. — Label: [AGENT][LOCAL] · Priority: P3 · https://github.com/vitejs/vite/releases/tag/v8.4.2
+- [x] Pin CI Node (node-version "22") to 22.24.0 for the 9 December 2026 Node.js security release (high: CVE-2026-143941, CVE-2026-143942, CVE-2026-143943, CVE-2026-143948). — Label: [AGENT][LOCAL] · Priority: P1 · https://nodejs.org/en/blog/vulnerability/december-2026-security-releases (triaged 2026-12-27: done. ci.yml and verify.yml pinned to 22.24.0; desktop-deb, desktop-nsis, pages and weekly-health-check pinned in the same change)
+- [x] Refresh the lockfile so Vite resolves 8.4.2 inside the existing ^8.3 range. — Label: [AGENT][LOCAL] · Priority: P3 · https://github.com/vitejs/vite/releases/tag/v8.4.2 (triaged 2026-12-27: superseded. examples/node and examples/web lock vite 8.4.5; apps/desktop is still at 8.3.3, tracked under the vite 8.3.7 item)
 
 ## 2026-12-10
 
@@ -140,7 +140,7 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 
 **Tasks for the planning agent**
 
-- [ ] If this GitHub repository had no push, tag, or other activity in the past year, restore the archived Dependabot alerts or push so scanning stays on. — Label: [HUMAN] · Priority: P3 · https://github.blog/changelog/2026-12-08-dependabot-alerts-on-inactive-repos-on-github-com-move-to-cold-storage-ga/
+- [ ] If this GitHub repository had no push, tag, or other activity in the past year, restore the archived Dependabot alerts or push so scanning stays on. — Label: [HUMAN] · Priority: P3 · https://github.blog/changelog/2026-12-08-dependabot-alerts-on-inactive-repos-on-github-com-move-to-cold-storage-ga/ (triaged 2026-12-27: [HUMAN] repo setting, awaiting Edward)
 
 ## 2026-12-11
 
@@ -151,7 +151,7 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 
 **Tasks for the planning agent**
 
-- [ ] Bump the Gradle wrapper from 9.7.1, 9.9.0, and 9.6.1 to 9.9.4 (kmp, examples/android, and apps/mobile). 9.9.4 fixes the Critical Kotlin DSL plugin-accessor code injection and the High includeModule regex filter. — Label: [AGENT][LOCAL] · Priority: P1 · https://docs.gradle.org/9.9.4/release-notes.html
+- [x] Bump the Gradle wrapper from 9.7.1, 9.9.0, and 9.6.1 to 9.9.4 (kmp, examples/android, and apps/mobile). 9.9.4 fixes the Critical Kotlin DSL plugin-accessor code injection and the High includeModule regex filter. — Label: [AGENT][LOCAL] · Priority: P1 · https://docs.gradle.org/9.9.4/release-notes.html (triaged 2026-12-27: done. All three wrappers are on 9.9.4)
 - Gradle [9.9.4](https://docs.gradle.org/9.9.4/release-notes.html) and [8.14.9](https://docs.gradle.org/8.14.9/release-notes.html) (Dec 10) fix a **Critical (9.3)** code-injection bug in Kotlin DSL plugin accessors and a High (8.9) bug where the repository content filter includeModule matched module names as regular expressions, so a filter could let in modules it was meant to exclude. Both also bump bundled Apache Commons Codec, Apache MINA SSHD (4 CVEs) and dd-plist. This repo's wrapper is on 9.6.1 (apps/mobile), 9.7.1 (kmp), 9.9.1 (examples/android); the target is 9.9.4.
 - [x] Bump the Gradle wrapper 9.6.1 (apps/mobile), 9.7.1 (kmp), 9.9.1 (examples/android) → 9.9.4 and commit the regenerated wrapper jar and distributionSha256Sum (Critical Kotlin DSL plugin-accessor code injection, High includeModule regex filter; supersedes the open 9.9.2/8.14.8 wrapper row) — It closes a Critical build-time code-injection hole and a dependency-filter bypass in every Gradle build of this repo. Label: [AGENT] · Priority: P1 · https://docs.gradle.org/9.9.4/release-notes.html (synced to BUILD_PLAN)
 
@@ -163,7 +163,7 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 
 **Tasks for the planning agent**
 
-- [ ] Raise locked vite from 8.3.6 and 8.3.3 to 8.3.7 (examples/node at 8.3.6 and apps/desktop at 8.3.3). 8.3.7 is the patched release for CVE-2026-140097 on that line. The bug is the dev server only, and only when it is exposed with --host or server.host. — Label: [AGENT][LOCAL] · Priority: P1 · https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7
+- [ ] Raise locked vite from 8.3.6 and 8.3.3 to 8.3.7 (examples/node at 8.3.6 and apps/desktop at 8.3.3). 8.3.7 is the patched release for CVE-2026-140097 on that line. The bug is the dev server only, and only when it is exposed with --host or server.host. — Label: [AGENT][LOCAL] · Priority: P1 · https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7 (triaged 2026-12-27: open, P1. examples/node and examples/web are at 8.4.5; apps/desktop is still at 8.3.3. Dependabot PR #120 bumps it to 8.4.6)
 
 ## 2026-12-13
 
@@ -178,9 +178,9 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 
 **Tasks for the planning agent**
 
-- [ ] Audit `apps/desktop/src-tauri/Cargo.lock` against `RUSTSEC-2026-0649` / `0650` / `0659` (`serde_json`) and update to a patched `serde_json` release if affected. — Label: [AGENT][LOCAL] · Priority: P1 · https://rustsec.org/advisories/
-- [ ] Add relative countdown indicators for upcoming events, one-tap open-location in preferred maps app, and a hide-weekends view toggle inspired by Proton Calendar's offline-first UX. — Label: [AGENT][LOCAL] · Priority: P3 · https://proton.me/calendar
-- [ ] Evaluate exposing local read/create agenda intents via Android 17 `AppFunctions` so on-device assistants can query Continuum Calendar without cloud relays. — Label: [AGENT][LOCAL] · Priority: P3 · https://android-developers.googleblog.com/
+- [x] Audit `apps/desktop/src-tauri/Cargo.lock` against `RUSTSEC-2026-0649` / `0650` / `0659` (`serde_json`) and update to a patched `serde_json` release if affected. — Label: [AGENT][LOCAL] · Priority: P1 · https://rustsec.org/advisories/ (triaged 2026-12-27: done. apps/desktop/src-tauri/Cargo.lock has serde_json 1.0.157; cargo audit not re-run in this triage)
+- [ ] Add relative countdown indicators for upcoming events, one-tap open-location in preferred maps app, and a hide-weekends view toggle inspired by Proton Calendar's offline-first UX. — Label: [AGENT][LOCAL] · Priority: P3 · https://proton.me/calendar (triaged 2026-12-27: open, P3 idea backlog)
+- [ ] Evaluate exposing local read/create agenda intents via Android 17 `AppFunctions` so on-device assistants can query Continuum Calendar without cloud relays. — Label: [AGENT][LOCAL] · Priority: P3 · https://android-developers.googleblog.com/ (triaged 2026-12-27: open, P3. An earlier AppFunctions prototype was removed in d5ddd32 because it broke the build)
 
 ## 2026-12-14
 
@@ -195,9 +195,9 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 
 **Tasks for the planning agent**
 
-- [ ] Pin Tauri to `2.13.1` in desktop Tauri configs and rebuild. — Label: [AGENT][LOCAL] · Priority: P2 · https://github.com/tauri-apps/tauri/releases/tag/tauri-v2.13.1
-- [ ] Evaluate pnpm 13 Alpha migration path. — Label: [AGENT][LOCAL] · Priority: P3 · https://github.com/pnpm/pnpm/releases/tag/v13.0.0-alpha.0
-- [ ] Evaluate Thunderbird 162's Microsoft Graph support for calendar sync connector planning. — Label: [HUMAN] · Priority: P3 · https://www.thunderbird.net/en-US/thunderbird/162.0/releasenotes/
+- [x] Pin Tauri to `2.13.1` in desktop Tauri configs and rebuild. — Label: [AGENT][LOCAL] · Priority: P2 · https://github.com/tauri-apps/tauri/releases/tag/tauri-v2.13.1 (triaged 2026-12-27: superseded by the 2.13.2 item. The crate is locked at 2.13.1)
+- [x] Evaluate pnpm 13 Alpha migration path. — Label: [AGENT][LOCAL] · Priority: P3 · https://github.com/pnpm/pnpm/releases/tag/v13.0.0-alpha.0 (triaged 2026-12-27: dismissed. The repo is npm-only, so pnpm is not needed)
+- [ ] Evaluate Thunderbird 162's Microsoft Graph support for calendar sync connector planning. — Label: [HUMAN] · Priority: P3 · https://www.thunderbird.net/en-US/thunderbird/162.0/releasenotes/ (triaged 2026-12-27: [HUMAN] evaluation, awaiting Edward)
 
 ## 2026-12-15
 
@@ -208,8 +208,8 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 
 **Tasks for the planning agent**
 
-- [ ] Upgrade Node.js runtime and CI images to 26.15.0 / 24.24.0 / 22.24.0 (Dec 9 security release, incl. CVE-2026-143941 HTTP/2 UAF) — Label: [AGENT][LOCAL] · Priority: P1 · https://nodejs.org/blog/vulnerability/december-2026-security-releases
-- [ ] Bump Go toolchain in examples/go/go.mod to go1.27.5 (or 1.26.12 line) per Dec 8 security release — Label: [AGENT][LOCAL] · Priority: P2 · https://go.dev/doc/devel/release#go1.27.5
+- [x] Upgrade Node.js runtime and CI images to 26.15.0 / 24.24.0 / 22.24.0 (Dec 9 security release, incl. CVE-2026-143941 HTTP/2 UAF) — Label: [AGENT][LOCAL] · Priority: P1 · https://nodejs.org/blog/vulnerability/december-2026-security-releases (triaged 2026-12-27: superseded. CI is pinned to 22.24.0; the move to Node 26 is declined by the later Node 26 item)
+- [x] Bump Go toolchain in examples/go/go.mod to go1.27.5 (or 1.26.12 line) per Dec 8 security release — Label: [AGENT][LOCAL] · Priority: P2 · https://go.dev/doc/devel/release#go1.27.5 (triaged 2026-12-27: done. examples/go/go.mod is go 1.27.5)
 
 ## 2026-12-16
 
@@ -240,10 +240,10 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 
 **Tasks for the planning agent**
 
-- [ ] Do not move this repo to Node.js 26.15.0. CVE-2026-143945 is fixed in 26.15.1, and Node 22 and 24 are not affected. Keep the current 22/24 pin. — Label: [AGENT][LOCAL] · Priority: P2 · https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability
-- [ ] Add a temporary time-zone view that does not change the calendar's saved zone. — Label: [AGENT][LOCAL] · Priority: P3 · https://workspaceupdates.googleblog.com/2026/12/
-- [ ] Offer a lock-screen shortcut for today's agenda (or add-event), now that Android 18 lets users pin any app shortcut to the lock screen. — Label: [AGENT][LOCAL] · Priority: P3 · https://www.droid-life.com/2026/12/18/android-18-lets-your-lock-screen-become-an-app-machine/
-- [ ] Smoke the Android app on Android 18 Beta 2 (API 38, build DP21.261204.009). Beta 2 is mostly fixes. Check background-service memory, main-thread MessageQueue assumptions, and share or capture intents that rely on an implicit URI grant. — Label: [AGENT][LOCAL] · Priority: P2 · https://developer.android.com/about/versions/18/release-notes
+- [x] Do not move this repo to Node.js 26.15.0. CVE-2026-143945 is fixed in 26.15.1, and Node 22 and 24 are not affected. Keep the current 22/24 pin. — Label: [AGENT][LOCAL] · Priority: P2 · https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability (triaged 2026-12-27: decision recorded. Node pin stays on 22/24)
+- [ ] Add a temporary time-zone view that does not change the calendar's saved zone. — Label: [AGENT][LOCAL] · Priority: P3 · https://workspaceupdates.googleblog.com/2026/12/ (triaged 2026-12-27: open, P3 idea backlog)
+- [ ] Offer a lock-screen shortcut for today's agenda (or add-event), now that Android 18 lets users pin any app shortcut to the lock screen. — Label: [AGENT][LOCAL] · Priority: P3 · https://www.droid-life.com/2026/12/18/android-18-lets-your-lock-screen-become-an-app-machine/ (triaged 2026-12-27: open, P3 idea backlog)
+- [ ] Smoke the Android app on Android 18 Beta 2 (API 38, build DP21.261204.009). Beta 2 is mostly fixes. Check background-service memory, main-thread MessageQueue assumptions, and share or capture intents that rely on an implicit URI grant. — Label: [AGENT][LOCAL] · Priority: P2 · https://developer.android.com/about/versions/18/release-notes (triaged 2026-12-27: open, needs a device on Android 18 Beta 2)
 
 ## 2026-12-21
 
@@ -254,8 +254,8 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 
 **Tasks for the planning agent**
 
-- [ ] Pin `github/codeql-action` `@v4` → `@v4.39.7` across `.github/workflows/` to close GHSA-r4rr-x8p7-qv2x (High). — Label: [AGENT][LOCAL] · Priority: P1 · https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x
-- [ ] Take Tauri `2.13.2` (not 2.13.1) when landing the pending Tauri pin — it adds the focused-window deadlock fix on top of the 2.13.1 MSI/`IsMenuItem` fixes. — Label: [AGENT][LOCAL] · Priority: P2 · https://v2.tauri.app/release/
+- [x] Pin `github/codeql-action` `@v4` → `@v4.39.7` across `.github/workflows/` to close GHSA-r4rr-x8p7-qv2x (High). — Label: [AGENT][LOCAL] · Priority: P1 · https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x (triaged 2026-12-27: done. codeql.yml and scorecard.yml use github/codeql-action@v4.39.7)
+- [ ] Take Tauri `2.13.2` (not 2.13.1) when landing the pending Tauri pin — it adds the focused-window deadlock fix on top of the 2.13.1 MSI/`IsMenuItem` fixes. — Label: [AGENT][LOCAL] · Priority: P2 · https://v2.tauri.app/release/ (triaged 2026-12-27: open, P2. The crate is still on 2.13.1)
 
 ## 2026-12-22
 
@@ -269,7 +269,7 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 
 **Tasks for the planning agent**
 
-- [ ] Optional: bump vite `^8.3.8` → `^8.4.5` in `apps/desktop` and `examples/web` (patch release, no advisory; 8.3.8 already clears CVE-2026-140097). — Label: [AGENT][LOCAL] · Priority: P3 · https://github.com/vitejs/vite/releases/tag/v8.4.5
+- [x] Optional: bump vite `^8.3.8` → `^8.4.5` in `apps/desktop` and `examples/web` (patch release, no advisory; 8.3.8 already clears CVE-2026-140097). — Label: [AGENT][LOCAL] · Priority: P3 · https://github.com/vitejs/vite/releases/tag/v8.4.5 (triaged 2026-12-27: done. apps/desktop has vite ^8.4.5; examples/web is pinned at 8.4.5)
 
 ## 2026-12-23
 
@@ -293,8 +293,41 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 
 **Tasks for the planning agent**
 
-- [ ] Plan the Tauri `2.11.3` to `2.14.x` migration and confirm no plugin or custom-runtime code pattern-matches the removed `WebviewMessage` / `ApplicationMessage` / `EventLoopWindowTargetMessage` enums before bumping. Label: [AGENT][LOCAL] Priority: P2 https://v2.tauri.app/release/tauri-runtime-wry/
-- [ ] Use the Android 18 Photo Picker inline camera tile (`onCameraButtonClicked`) for event-photo attachments, and accept the picker's native HEIF to JPEG conversion instead of decoding HEIF in-app. Label: [AGENT][LOCAL] Priority: P3 https://developer.android.com/about/versions/18/release-notes
-- [ ] Pin `github/codeql-action` to a specific patched release (`@4.39.7` or a commit SHA) instead of the floating `@v3`/`@v4` tag, to close GHSA-r4rr-x8p7-qv2x deterministically. Label: [AGENT][LOCAL] · Priority: P1 · https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x
-- [ ] Audit CI workflows for `pull_request_target` usage that runs unmerged fork-PR code (the Miasma pattern) and convert to `pull_request` + explicit approval gates where found. Label: [AGENT][LOCAL] · Priority: P1 · https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html
-- [ ] Borrow Obsidian 1.16.2's searchable file menu / command-pin UX in any command palette or list-heavy UI, and its one-tap Android widget capture pattern for new-item flows. Label: [AGENT][LOCAL] · Priority: P3 · https://obsidian.md/changelog/2026-12-22-desktop-v1.16.2/
+- [ ] Plan the Tauri `2.11.3` to `2.14.x` migration and confirm no plugin or custom-runtime code pattern-matches the removed `WebviewMessage` / `ApplicationMessage` / `EventLoopWindowTargetMessage` enums before bumping. Label: [AGENT][LOCAL] Priority: P2 https://v2.tauri.app/release/tauri-runtime-wry/ (triaged 2026-12-27: open, P2 planning, not started)
+- [ ] Use the Android 18 Photo Picker inline camera tile (`onCameraButtonClicked`) for event-photo attachments, and accept the picker's native HEIF to JPEG conversion instead of decoding HEIF in-app. Label: [AGENT][LOCAL] Priority: P3 https://developer.android.com/about/versions/18/release-notes (triaged 2026-12-27: open, P3 idea backlog)
+- [x] Pin `github/codeql-action` to a specific patched release (`@4.39.7` or a commit SHA) instead of the floating `@v3`/`@v4` tag, to close GHSA-r4rr-x8p7-qv2x deterministically. Label: [AGENT][LOCAL] · Priority: P1 · https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x (triaged 2026-12-27: duplicate of the codeql-action pin item, which is done)
+- [x] Audit CI workflows for `pull_request_target` usage that runs unmerged fork-PR code (the Miasma pattern) and convert to `pull_request` + explicit approval gates where found. Label: [AGENT][LOCAL] · Priority: P1 · https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html (triaged 2026-12-27: done. No workflow in .github uses pull_request_target)
+- [ ] Borrow Obsidian 1.16.2's searchable file menu / command-pin UX in any command palette or list-heavy UI, and its one-tap Android widget capture pattern for new-item flows. Label: [AGENT][LOCAL] · Priority: P3 · https://obsidian.md/changelog/2026-12-22-desktop-v1.16.2/ (triaged 2026-12-27: open, P3 idea backlog)
+## 2026-12-26
+
+**Security & stack updates**
+
+- axios [GHSA-6746-99mh-37fc](https://osv.dev/vulnerability/GHSA-6746-99mh-37fc) (high, published in the last 7 days per [depweather 2026-12-25](https://depweather.com/today.md)): prototype-polluted `unsubscribe` causes an uncaught exception in fetch signal cleanup — a fetch-based app can crash mid-request if a caller unsubscribes from a signal while a request is in flight. Fixed in axios `1.21.0`. Clearance: grep for `axios` across this repo finds no dependency or import, so this repo is not exposed — but any Node/TS repo that does use axios should bump to `1.21.0+`.
+- Microsoft guidance on [Node.js CVE-2026-143945](https://robottoday.com/industry-briefing/microsoft-warns-of-critical-node-js-26-json-parse-vulnerability-and-required-process-restarts/21261) (guidance published 22 December 2026): updating Node alone does not fully clear the issue — running processes keep the vulnerable V8 state, so **a process restart after the upgrade is required**. Any Node 26 process must be restarted post-upgrade to be protected, not just patched on disk.
+- Node.js [26.15.1](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases) (17 December 2026) fixes critical CVE-2026-143945 (V8 `JSON.parse` memory corruption); Node 22 and 24 lines are not affected. Microsoft's [22 December guidance](https://robottoday.com/industry-briefing/microsoft-warns-of-critical-node-js-26-json-parse-vulnerability-and-required-process-restarts/21261) adds that a process restart is required after upgrading — patching on disk is not enough.
+
+**Product, competitor & hardware inspiration**
+
+- Calendula: Calendar [2.27.0](https://f-droid.org/packages/de.jeanlucmakiola.calendula/) (F-Droid, 23 December 2026) — a Material 3 Expressive calendar with no network access. New in 2.27.0: tasks from Agendula/OpenTasks/tasks.org alongside events, a quick-add bar for events and tasks, and event actions. Direct competitor signal for Continuum Calendar: the unified event+task quick-add bar is a concrete UX pattern worth borrowing for the rolling week view.
+- KashCal [2026.12.19](https://f-droid.org/packages/org.onekash.kashcal/) (F-Droid, 19 December 2026) — multi-provider calendar (iCloud + Google + CalDAV) that fixed widget refresh and repeating-event-from-file bugs this week. Its optional grid lines in the full-height Month view is a cheap, borrowable toggle for Continuum's month widget.
+
+**Tasks for the planning agent**
+
+- [x] If any repo here adopts axios, pin it to `1.21.0` or later (GHSA-6746-99mh-37fc, high: prototype-polluted unsubscribe crashes fetch signal cleanup). Label: [AGENT][LOCAL] · Priority: P2 · https://osv.dev/vulnerability/GHSA-6746-99mh-37fc (triaged 2026-12-27: not applicable. axios is not a dependency in any repo package.json or lockfile)
+- [ ] Borrow Calendula's unified event+task quick-add bar pattern for the rolling week view. Label: [AGENT][LOCAL] · Priority: P3 · https://f-droid.org/packages/de.jeanlucmakiola.calendula/ (triaged 2026-12-27: open, P3 idea backlog)
+## 2026-12-27
+
+**Security & stack updates**
+
+- `serde_json` has three December advisories: [RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650) (parsing `Value` from untrusted input can overflow the stack — a ~127 KB payload can crash a service), [RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html) (deserializing `RawValue` from a map skips JSON validation, allowing field injection), and [RUSTSEC-2026-0659](https://rustsec.org/advisories/RUSTSEC-2026-0659) (non-UTF-8 error message on bool map key). All fixed in **serde_json 1.0.157+**. This repo declares `serde_json` in `apps/desktop/src-tauri/Cargo.toml`; run `cargo audit` and bump the lockfile.
+- [node-tar](https://github.com/isaacs/node-tar/security/advisories/GHSA-q375-c72j-q2hj) GHSA-q375-c72j-q2hj (Low, published 25 December 2026): on Windows, `platform:'win32'` packing can bypass `preservePaths:false` via drive-root paths — fixed in **tar 8.2.1**. `tar` appears only as a transitive lockfile entry here; a fresh npm install to 8.2.1+ is the clean fix if it remains reachable.
+- GitHub Actions supply chain: a single account opened [138 workflow-weakening PRs against ~70 repos](https://corgea.com/research/github-actions-workflow-weakening-pull-requests-leoone18-december-2026) (8–18 December 2026) trying to remove protections that block untrusted-code execution, on top of the [HashiCorp bot compromise](https://www.stepsecurity.io/blog/hashicorp-ci-bot-compromise-timeline). Keep actions pinned to SHAs and require approval for all external-contributor workflows.
+
+**Product, competitor & hardware inspiration**
+
+- Calendar competitors on F-Droid keep shipping polished offline experiences with no network access (Calendula/KashCal tracked 26 December); the differentiator remains a unified quick-add and reliable widgets rather than cloud features.
+
+**Tasks for the planning agent**
+
+- [x] Bump `serde_json` to `1.0.157+` in `Cargo.lock` and run `cargo audit` to clear RUSTSEC-2026-0650/0649/0659. Label: [AGENT][LOCAL] · Priority: P1 · https://rustsec.org/advisories/RUSTSEC-2026-0650 (triaged 2026-12-27: duplicate of the serde_json item, which is done)
+- [x] Ensure transitive `tar` resolves to `8.2.1+` on the next npm install (GHSA-q375-c72j-q2hj Windows path bypass). Label: [AGENT][LOCAL] · Priority: P2 · https://github.com/isaacs/node-tar/security/advisories/GHSA-q375-c72j-q2hj (triaged 2026-12-27: not applicable. The node-tar `tar` package is not in any lockfile; examples/web has modern-tar, a different package)

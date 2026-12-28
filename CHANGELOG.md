@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.1.1](https://github.com/edwardlthompson/continuum-calendar/compare/v2.1.0...v2.1.1) (2026-11-22)
 
 
+### Added
+
+* **fdroid:** mixed MIT/GPL-3.0 licensing map, Fastlane changelog 26, foss OAuth isolation
+* **ci:** wait for Golden Path feedback-copied tag in instrumented copy test
+
+
 ### Fixed
 
 * **deps:** local npm audit fix (apps/mobile/.github/workflows/holiday-generator) ([#101](https://github.com/edwardlthompson/continuum-calendar/issues/101)) ([09f2a0a](https://github.com/edwardlthompson/continuum-calendar/commit/09f2a0a3b450e0d5328772492826de424a6f33f5))
@@ -40,13 +46,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * **news:** inbox + build plan 2026-11-18 [skip ci] ([2d297b4](https://github.com/edwardlthompson/continuum-calendar/commit/2d297b4310138d68ecebe56afaaca1259d4b555e))
 * **news:** inbox + build plan 2026-11-20 [skip ci] ([038860a](https://github.com/edwardlthompson/continuum-calendar/commit/038860acc9bc5ee0fe6a660780b714950c1d3fd1))
 * **news:** restore wfx-loot audit task to build plan [skip ci] ([ffaa389](https://github.com/edwardlthompson/continuum-calendar/commit/ffaa389f5b6f3fd032010785e5def91350d68969))
-
-## [Unreleased]
-
-### Added
-
-* **fdroid:** mixed MIT/GPL-3.0 licensing map, Fastlane changelog 26, foss OAuth isolation
-* **ci:** wait for Golden Path feedback-copied tag in instrumented copy test
 
 ## [2.1.0](https://github.com/edwardlthompson/continuum-calendar/compare/v2.0.1...v2.1.0) (2026-11-16)
 
