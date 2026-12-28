@@ -39,6 +39,7 @@ fun readGoldenPathAppVersion(): String {
 android {
     namespace = "dev.foss.goldenpath"
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "dev.foss.goldenpath"
@@ -75,6 +76,7 @@ android {
     }
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -104,6 +106,7 @@ dependencies {
     implementation(composeBom)
     androidTestImplementation(composeBom)
 
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.compose.material3:material3")

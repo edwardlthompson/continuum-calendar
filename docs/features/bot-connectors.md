@@ -5,7 +5,7 @@ headless on the PC: no window opens, and no sign-in happens during a turn. Setup
 `connectors.json`, in the Iris home folder (`IRIS_HOME`, or `~/.iris`). Each tool call reads the file
 again, so a change needs no restart.
 
-Spec rows: [bot-parity-plan](../specs/bot-parity-plan.md) Phase 3 (connectors). GitHub comments and
+Spec rows: bot-parity-plan Phase 3 (connectors), tracked in the Iris repo. GitHub comments and
 new PRs are not in this slice, see Not yet.
 
 ## Tools
