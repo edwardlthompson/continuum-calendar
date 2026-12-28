@@ -1,0 +1,12 @@
+# yamllint config used by scripts/lib/md_yaml_lint.py (run over .github/).
+# Kept minimal: GitHub Actions workflows use `on:` and long run blocks.
+extends: default
+
+rules:
+  line-length: disable
+  truthy:
+    allowed-values: ["true", "false", "on"]
+    check-keys: false
+  document-start: disable
+  comments:
+    min-spaces-from-content: 1
