@@ -123,8 +123,8 @@ fun Project.resolveDesktopEnvValue(key: String): String {
 }
 
 base {
-    val versionCode = project.property("VERSION_CODE").toString().toInt()
-    archivesName = "calendar-$versionCode"
+    val versionName = project.property("VERSION_NAME").toString()
+    archivesName = "calendar-$versionName"
 }
 
 android {
