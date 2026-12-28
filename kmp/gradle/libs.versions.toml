@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.5.0-RC"
+kotlin = "2.5.0-RC2"
 agp = "8.8.2"
 compose-multiplatform = "1.13.0"
 android-compileSdk = "35"
