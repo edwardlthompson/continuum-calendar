@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
 ## [2.2.4](https://github.com/edwardlthompson/continuum-calendar/compare/v2.2.3...v2.2.4) (2026-12-28)
 
 
@@ -14,8 +16,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * **android:** add Fastlane changelog for versionCode 30 ([05d737c](https://github.com/edwardlthompson/continuum-calendar/commit/05d737c979d2522fc9e0f30359a4f82e53051fec))
 * **release:** bump app version to 2.2.3 ([cefe3bf](https://github.com/edwardlthompson/continuum-calendar/commit/cefe3bf2e93e0d17d0b5d9e5d3e068429b97107f))
 * **release:** bump app version to 2.2.3 ([284ad6e](https://github.com/edwardlthompson/continuum-calendar/commit/284ad6ef0e9445533158db182eb5f42e2086d87b))
-
-## [Unreleased]
 
 ## [2.2.3](https://github.com/edwardlthompson/continuum-calendar/compare/v2.2.2...v2.2.3) (2026-12-28)
 
