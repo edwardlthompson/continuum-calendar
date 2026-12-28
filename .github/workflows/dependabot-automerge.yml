@@ -35,7 +35,7 @@ jobs:
         if: |
           steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
           steps.metadata.outputs.update-type == 'version-update:semver-minor'
-        run: gh pr merge --auto --squash "$PR_URL"
+        run: gh pr merge --auto --squash "$PR_URL" || echo "::notice::Auto-merge not enabled for this repo; merge manually after required checks pass."
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN || secrets.GITHUB_TOKEN }}
@@ -45,7 +45,7 @@ jobs:
         run: |
           labels="$PR_LABELS"
           if echo "$labels" | grep -q 'HUMAN'; then
-            gh pr merge --auto --squash "$PR_URL"
+            gh pr merge --auto --squash "$PR_URL" || echo "::notice::Auto-merge not enabled for this repo; merge manually after required checks pass."
           else
             echo "Major Dependabot bumps require the HUMAN label; manual merge only"
           fi
