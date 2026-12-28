@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Continuum Calendar",
   "mainBinaryName": "continuum-calendar",
-  "version": "1.0.0",
+  "version": "2.2.0",
   "identifier": "org.continuumcalendar.app",
   "build": {
     "frontendDist": "../dist",

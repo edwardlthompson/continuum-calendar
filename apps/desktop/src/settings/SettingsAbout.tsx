@@ -1,11 +1,12 @@
 import { openExternal } from '../about/openExternal'
+import { APP_VERSION } from '../appVersion'
 import { invoke } from '@tauri-apps/api/core'
 import { SettingsRow } from './settingsUi'
 import { updateStatusMessage } from './updateStatusMessage'
 import type { SettingsSectionProps } from './settingsTypes'
 
 export function SettingsAbout({ form, query }: SettingsSectionProps) {
-  const version = '1.0.0' // In production, this would be read from package.json or tauri.conf.json
+  const version = APP_VERSION
   const githubUrl = 'https://github.com/edwardlthompson/continuum-calendar'
   const donationUrl = 'https://github.com/sponsors/edwardlthompson'
   void query // Suppress unused var warning

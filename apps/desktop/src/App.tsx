@@ -143,6 +143,7 @@ import {
 import { readStartAtLogin } from './services/loginAutostart'
 import { listen } from '@tauri-apps/api/event'
 import { invoke } from '@tauri-apps/api/core'
+import { APP_VERSION } from './appVersion'
 
 function startOfDay(d: Date): Date {
   const x = new Date(d)
@@ -229,7 +230,7 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [hideConflictBanner, setHideConflictBanner] = useState(false)
   const [launchPrompt, setLaunchPrompt] = useState<LaunchPrompt | null>(null)
-  const installedVersionRef = useRef('1.0.0')
+  const installedVersionRef = useRef(APP_VERSION)
   const applyUpdateAction = (
     prompt: Extract<LaunchPrompt, { kind: 'update' }>,
     action: UpdateAction,
@@ -344,7 +345,7 @@ export default function App() {
   useEffect(() => {
     let cancelled = false
     void (async () => {
-      let version = '0.17.3'
+      let version = APP_VERSION
       try {
         if (isTauri()) {
           const { getVersion } = await import('@tauri-apps/api/app')
