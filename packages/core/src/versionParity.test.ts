@@ -8,9 +8,16 @@ import { describe, expect, it } from 'vitest';
 const readAtRoot = (name: string): string =>
   readFileSync(fileURLToPath(new URL(`../../../${name}`, import.meta.url)), 'utf8');
 
-const RELEASE_VERSION = '2.2.0';
+// Single source of truth: .template-version. release-please bumps every file
+// below in the release PR, so the test follows that file instead of a constant.
+const RELEASE_VERSION = readAtRoot('.template-version').trim();
+const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 describe('release version parity', () => {
+  it('template version is a semver string', () => {
+    expect(RELEASE_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+
   it('sets .template-version to the release version', () => {
     expect(readAtRoot('.template-version').trim()).toBe(RELEASE_VERSION);
   });
@@ -24,7 +31,7 @@ describe('release version parity', () => {
   });
 
   it('sets CITATION.cff version', () => {
-    expect(readAtRoot('CITATION.cff')).toMatch(/^version:\s*2\.2\.0\s*$/m);
+    expect(readAtRoot('CITATION.cff')).toMatch(new RegExp(`^version:\\s*${escapeRegExp(RELEASE_VERSION)}\\s*$`, 'm'));
   });
 
   it('sets .cursor-plugin/plugin.json version', () => {

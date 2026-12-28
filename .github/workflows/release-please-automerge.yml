@@ -20,7 +20,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN || secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
         run: |
-          gh pr merge "$PR_NUMBER" --auto --merge
+          gh pr merge "$PR_NUMBER" --repo "$REPO" --auto --merge
           echo "Auto-merge queued for PR #${PR_NUMBER} (merges when required checks pass)."
           echo "Prefer AUTOMERGE_TOKEN (PAT) so the merge push triggers CI on main."
