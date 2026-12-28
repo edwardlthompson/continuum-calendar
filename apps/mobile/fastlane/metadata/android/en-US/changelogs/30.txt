@@ -1,0 +1,4 @@
+Continuum Calendar 2.2.3 (30)
+
+• Lint: root ruff.toml aligned with the Python examples
+• Release and CI maintenance
