@@ -8,6 +8,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.2](https://github.com/edwardlthompson/continuum-calendar/compare/v2.2.1...v2.2.2) (2026-12-28)
+
+
+### Fixed
+
+* **ci:** pass --repo to release auto-merge gh call ([#146](https://github.com/edwardlthompson/continuum-calendar/issues/146)) ([e57316e](https://github.com/edwardlthompson/continuum-calendar/commit/e57316e1619b5efec5ac37d31711d003a70265b0))
+
+
+### Changed
+
+* **ci:** fall through when repo auto-merge is off and update BUILD_PLAN ([d3b91ae](https://github.com/edwardlthompson/continuum-calendar/commit/d3b91ae9c0a69b3593de9d9719817960817dc591))
+* **deps-dev:** bump desktop vite to 8.4.6 and archive cleared Dependabot alerts ([7532250](https://github.com/edwardlthompson/continuum-calendar/commit/75322504374e101bc49c0675897cbb81181e6a53))
+* **deps:** Bump androidx.core:core-ktx ([#136](https://github.com/edwardlthompson/continuum-calendar/issues/136)) ([65a31cf](https://github.com/edwardlthompson/continuum-calendar/commit/65a31cf1fa0dd8a7f60b7f6d8eebcc618f5382ef))
+* **deps:** Bump the tauri-dependencies group across 1 directory with 4 updates ([#138](https://github.com/edwardlthompson/continuum-calendar/issues/138)) ([8812238](https://github.com/edwardlthompson/continuum-calendar/commit/88122383507fe2027e799973478505fad8c2bef7))
+* **deps:** Bump the web-dependencies group across 1 directory with 8 updates ([#142](https://github.com/edwardlthompson/continuum-calendar/issues/142)) ([25bdf3e](https://github.com/edwardlthompson/continuum-calendar/commit/25bdf3e6c7e4a7a0bc72f29e9e274bfa6ba43915))
+* **deps:** Bump tinypool, @vitest/coverage-v8 and vitest in /packages/core ([#133](https://github.com/edwardlthompson/continuum-calendar/issues/133)) ([2c26e1b](https://github.com/edwardlthompson/continuum-calendar/commit/2c26e1bf11b61b754dd651257e249466d006411f))
+* **mobile:** alias compileDebugKotlin to compileFossDebugKotlin ([70f48db](https://github.com/edwardlthompson/continuum-calendar/commit/70f48db36e2979df7b5c7a3eb835c9d04a08a39f))
+* **release:** bump app version to 2.2.1 ([#147](https://github.com/edwardlthompson/continuum-calendar/issues/147)) ([98bfd1f](https://github.com/edwardlthompson/continuum-calendar/commit/98bfd1f3d375611411c6f9b070d34eb9dc573caa))
+* **release:** bump app version to 2.2.2, zbus 5.19.1, close build plan rows ([9f30cd7](https://github.com/edwardlthompson/continuum-calendar/commit/9f30cd79bd04fa1a91c417789c8f0ec04b4e042c))
+
 ## [2.2.1](https://github.com/edwardlthompson/continuum-calendar/compare/v2.2.0...v2.2.1) (2026-12-28)
 
 
