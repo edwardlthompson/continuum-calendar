@@ -1,0 +1,5 @@
+Continuum Calendar 2.2.0 (27)
+
+• Version 2.2.0 release; versionCode 27 upgrades cleanly from 26
+• About screen reports the installed version from the build
+• F-Droid FOSS flavor has no baked Google OAuth client; CalDAV still works
