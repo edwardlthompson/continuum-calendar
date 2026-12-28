@@ -1,0 +1,4 @@
+Continuum Calendar 2.2.1 (28)
+
+• Patch release: vite 8.4.6, Tauri/Kotlin/CI maintenance
+• Desktop and Android installers report 2.2.1 in About

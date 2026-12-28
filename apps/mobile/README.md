@@ -7,7 +7,7 @@
 Private FOSS calendar for Android — Continuum branding on a [Fossify Calendar](https://github.com/FossifyOrg/Calendar) fork.
 
 **Application id:** `org.continuumcalendar.app` (debug: `org.continuumcalendar.app.debug`)  
-**Store version:** `2.2.0` / versionCode `27` (`gradle.properties`). Repo tags like `v2.2.0` are the bootstrap template — tag F-Droid builds `android-2.2.0`.
+**Store version:** `2.2.1` / versionCode `28` (`gradle.properties`). Repo tags like `v2.2.1` are the bootstrap template — tag F-Droid builds `android-2.2.1`.
 
 ## Features
 
