@@ -52,7 +52,7 @@ jobs:
         if: hashFiles('examples/web/package-lock.json') != ''
         uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "22.24.0"
           cache: npm
           cache-dependency-path: examples/web/package-lock.json
 
@@ -85,7 +85,7 @@ jobs:
         if: hashFiles('examples/node/package-lock.json') != ''
         uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "22.24.0"
           cache: npm
           cache-dependency-path: examples/node/package-lock.json
 
