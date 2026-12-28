@@ -45,3 +45,11 @@ updates:
         versions: [">=2.3.30"]
       - dependency-name: "org.jetbrains.kotlin:*"
         versions: [">=2.3.30"]
+
+  - package-ecosystem: cargo
+    directory: /apps/desktop/src-tauri
+    schedule:
+      interval: weekly
+    groups:
+      tauri-dependencies:
+        patterns: ["*"]

@@ -49,6 +49,60 @@ Agent polish (not HUMAN, not required for GitHub-only v1): Commons About / Fossi
 
 ---
 
+## Resolved human decisions (2026-12-27)
+
+All 4 decisions resolved: **D1 B**, **D2 A**, **D3 B**, **D4 A**. See [`BUILD_PLAN.md`](../BUILD_PLAN.md) for the ✅ status updates. Archived below for reference.
+
+### D1 — Android developer verification (BUILD_PLAN row 2)
+
+Deadline: **January 2027**. Google will refuse to install unverified sideloaded APKs on certified Android devices unless the package name + signing-key SHA-256 are registered.
+
+| Option | What it means | Cost | Trade-off |
+|--------|---------------|------|-----------|
+| **A — Register** the package name `org.continuumcalendar.app` + release-keystore SHA-256 in an Android Developer Console | Keeps plain-APK sideloading working for all users past Jan 2027 | One-time console step + account fee; SHA-256 must match `docs/HUMAN_REMAINING.md` §1.3 (`4A:93:68:…:82`) | Ties the release key to a Google account; a keystore rotation means re-registering |
+| **B — Document the "advanced flow"** sideload escape hatch in the README (user confirms a warning screen, or installs before the deadline) | Zero account, zero fee, zero Google dependency | ~20 min doc edit | Every future install becomes a multi-tap warning flow; some users just give up |
+| **C — Do both**: register now, ship the README note as fallback | Maximum install success rate | A + B | Slightly redundant |
+
+**Recommended: B.** This is a FOSS, GitHub-Releases-only project with no Play Store presence; adding a Google account dependency to the release path for a warning-screen bypass is a poor trade. Register (A/C) only if download numbers show real sideload volume.
+
+### D2 — Dependabot alerts on inactive repos (BUILD_PLAN row 10)
+
+GitHub moves Dependabot alerts to cold storage when a repo has no push/tag for a year, which silently turns off vulnerability scanning.
+
+| Option | What it means | Cost | Trade-off |
+|--------|---------------|------|-----------|
+| **A — Land any real commit** (or tag the next release) within the window | Keeps the repo "active", alerts stay live, no settings change | Free; you already have uncommitted work | Needs an actual push decision from you |
+| **B — Restore alerts after they archive** via the repo's Dependabot settings | Manual, repeatable recovery | A few clicks each time it happens | You find out about CVEs only after the fact; easy to forget |
+| **C — Do nothing**, accept cold storage | Zero effort | Free | No vulnerability scanning on a repo that ships binaries to users |
+
+**Recommended: A.** This repo actively ships desktop and Android binaries, so silent loss of CVE scanning is the real risk. Landing the pending commit/tag costs nothing and solves it permanently.
+
+### D3 — Thunderbird 162 Microsoft Graph support (BUILD_PLAN row 13)
+
+Thunderbird 162 added Microsoft Graph as a calendar/contacts backend. This is an evaluation row for a future Outlook / Microsoft 365 connector.
+
+| Option | What it means | Cost | Trade-off |
+|--------|---------------|------|-----------|
+| **A — Commit to a Graph connector now** | Second major provider next to Google | Multi-sprint: OAuth app registration, Graph calendar + contacts scopes, sync mapping, tests | Large scope while the Google path still has open verification work |
+| **B — Record the finding and close the row** as research-complete | Keeps the option on record without committing | A few minutes | Nothing ships; revisit when a user actually asks |
+| **C — Skip Microsoft entirely** | Stay Google-only | Free | Closes the door deliberately |
+
+**Recommended: B.** Microsoft Graph auth for a device-local FOSS app means another tenant/app registration and consent flow — disproportionate while `Google OAuth CASA Tier 2` is still paused. B preserves the research without spending a sprint.
+
+### D4 — Blocked `❌` Android release row (Sprint 55, `BUILD_PLAN.md`)
+
+`assembleRelease` / `packageRelease` report BUILD SUCCESSFUL but emit no `.apk`/`.aab`; `lintRelease` finds 74 `NewApi` errors needing core-library desugaring; signing needs `GOLDENPATH_UPLOAD_STORE_FILE` which is not set locally.
+
+| Option | What it means | Cost | Trade-off |
+|--------|---------------|------|-----------|
+| **A — Add core-library desugaring + `androidx.core` bump, fix the 74 `NewApi` errors, then release-sign** | Proper fix; unblocks future releases too | Largest: build-file edits, retest, keystore env var | Touches the Android build config — needs a real device/emulator smoke |
+| **B — Ship a debug-signed FOSS APK** on the release as an interim asset | Gets a real binary onto the release today | Small | Debug keys are not for distribution; users must uninstall to upgrade later |
+| **C — Ship desktop-only this release** and defer the Android asset | Honest, zero risk | Small | Leaves the `❌` row and the Argus chore open |
+
+**Recommended: A.** The 74 `NewApi` errors will block *every* future release, not just this one, so a workaround (B) or a deferral (C) only postpones the same wall. A also clears the `[HUMAN][PC]` Argus chore once `GOLDENPATH_UPLOAD_STORE_FILE` is set.
+
+---
+
 ## 1) Public OAuth for end users (F-002)
 
 Strangers must only tap **Sign in** — they must not create a Cloud project. Ship Continuum’s OAuth clients baked into release binaries (end users never open Google Cloud). **Desktop** Release EXEs must bake both Client ID and the installed-app Client Secret (Google’s token endpoint rejects Desktop clients without it; see DECISION_LOG 2026-08-15). **Android** Release APKs ship Client ID only — never bake `client_secret` into the APK.

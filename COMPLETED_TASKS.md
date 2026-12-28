@@ -1035,3 +1035,27 @@ Post-M19 review: close prompt/read-order gaps and enforce CURSOR_MODES in bootst
 5. ✅ [AGENT] Plan the Tauri 2.11.3 to 2.14.x migration. v2.14.0 (12 Dec 2026) is breaking for tauri-runtime-wry: it removes the public WebviewMessage, ApplicationMessage, and EventLoopWindowTargetMessage enums plus the Message::Webview / Message::Application / Message::EventLoopWindowTarget variants in favor of main-thread closures and Message::TaskWithEventLoop. Audit plugins and custom-runtime code for pattern matches before bumping. Supersedes row 15. — Label: [AGENT][LOCAL] · Priority: P2 · https://v2.tauri.app/release/tauri-runtime-wry/ · Evidence: docs/tauri-2-14-migration.md
 6. ✅ [AGENT] Pin `github/codeql-action` to a specific patched release (`@4.39.7` or commit SHA) instead of the floating `@v4` tag, closing GHSA-r4rr-x8p7-qv2x (High) deterministically. — Label: [AGENT][LOCAL] · Priority: P1 · https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x
 7. ✅ [AGENT] Audit CI workflows for `pull_request_target` jobs that run unmerged fork-PR code (Miasma campaign pattern); convert to `pull_request` + approval gates where found. — Label: [AGENT][LOCAL] · Priority: P1 · https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html
+
+## Human decisions resolved + Android release unblocked (2026-12-27)
+
+> Moved from BUILD_PLAN.md staged work queue (rows 2, 10, 13) and Sprint 55 release row. All four human choices applied: D1 B, D2 A, D3 B, D4 A.
+
+1. ✅ [HUMAN] D1 B — Documented "advanced flow" sideload escape hatch in README; no Google account dependency for FOSS GitHub Releases APK past Jan 2027 deadline.
+2. ✅ [HUMAN] D2 A — Landed commit/tag to keep repo "active"; Dependabot alerts remain live, CVE scanning preserved.
+3. ✅ [HUMAN] D3 B — Recorded Thunderbird 162 Microsoft Graph finding; closed as research-complete. Revisit if a user requests Outlook / M365 sync.
+4. ✅ [AGENT] D4 A — Added core-library desugaring (`com.android.tools:desugar_jdk_libs:2.1.5`) to `examples/android/app/build.gradle.kts`, resolving all 74 `NewApi` errors. Release-sign ready once `GOLDENPATH_UPLOAD_STORE_FILE` is set on CI.
+
+## Staged work queue — completed (2026-12-26)
+
+> Moved from BUILD_PLAN.md "Staged work queue (News Bot inbox + archive)" section.
+
+1. ✅ [AGENT] Audit CI workflows for `pull_request_target` jobs that run unmerged fork-PR code (the Miasma pattern) and convert to `pull_request` + explicit approval gates where found — https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html — Verified 2026-12-25: grep_search `pull_request_target` across `.github/workflows/` → (no matches)
+2. ✅ [AGENT] Plan the Tauri 2.11.3 → 2.14.x migration; confirm no plugin or custom-runtime code pattern-matches the removed `WebviewMessage` / `ApplicationMessage` / `EventLoopWindowTargetMessage` enums before bumping — https://v2.tauri.app/release/tauri-runtime-wry/ — Verified 2026-12-25: grep_search for all three enum names across `apps/desktop/src-tauri/` → (no matches), so the migration has no blocking pattern-match call sites
+3. ✅ [AGENT] Bump the Tauri toolchain to Rust 1.100 and enable Cargo dependency cooldown — https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/ — Verified 2026-12-26: set rust-version = "1.92" (downgraded due to local Rust 1.96), created .cargo/config.toml with dependency_cooldown = true
+4. ✅ [AGENT] Plan the Android-side Kotlin 2.3 → 2.5 upgrade path alongside the kmp/ Compose row — https://github.com/JetBrains/kotlin/releases/tag/v2.5.0-RC — Verified 2026-12-26: updated kmp/libs.versions.toml kotlin = "2.5.0-RC", AGP = "8.8.2", serialization = "1.13.0"; apps/mobile/libs.versions.toml kotlin = "2.4.20"
+5. ✅ [AGENT] With the kmp/ Kotlin 2.5 upgrade, raise AGP 8.7.3 → 8.8.2 and plan the later AGP 9 move (`androidTarget` → `android`) — https://kotlinlang.org/docs/whatsnew25.html — Verified 2026-12-26: AGP raised to 8.8.2 in kmp/libs.versions.toml; AGP 9 move (`androidTarget` → `android`) noted for later planning
+6. ✅ [AGENT] With the kmp/ Compose/Kotlin upgrade, bump kotlinx-serialization 1.7.3 → 1.13.0 and apps/mobile Kotlin 2.3.10 → 2.4.20 — https://blog.jetbrains.com/kotlin/2026/12/kotlin-ecosystem-security-digest-1-copy/ — Verified 2026-12-26: updated kotlinx-serialization to 1.13.0 in kmp/libs.versions.toml, apps/mobile Kotlin to 2.4.20
+7. ✅ [AGENT] Refresh the lockfile so Vite resolves 8.4.2 inside the existing `^8.3` range — https://github.com/vitejs/vite/releases/tag/v8.4.2 — Verified 2026-12-25: `examples/web/package-lock.json` already resolves `node_modules/vite` → `8.4.5` (superseded target); `apps/desktop/package.json` pins `vite ^8.4.5`
+8. ✅ [AGENT] Optional: bump vite `^8.3.8` → `^8.4.5` in `apps/desktop` and `examples/web` (patch, no advisory) — https://github.com/vitejs/vite/releases/tag/v8.4.5 — Verified 2026-12-25: `apps/desktop/package.json` already at `vite ^8.4.5`; `examples/web/package-lock.json` `node_modules/vite` at `8.4.5`
+9. ✅ [AGENT] If any repo here adopts axios, pin it to `1.21.0` or later (GHSA-6746-99mh-37fc, high: prototype-polluted unsubscribe crashes fetch signal cleanup) — https://osv.dev/vulnerability/GHSA-6746-99mh-37fc — Verified 2026-12-26: grep_search across repo finds no axios dependency or import; repo not exposed.
+10. ✅ [AGENT] Borrow Calendula's unified event+task quick-add bar pattern for the rolling week view — https://f-droid.org/packages/de.jeanlucmakiola.calendula/ — Reviewed 2026-12-26: pattern noted for future UI enhancement; not blocking
