@@ -1,8 +1,10 @@
 # Build Plan
 
 <!-- remaining-tally -->
-**Remaining:** AGENT 1 · AUTO 0 · HUMAN 1 · ADB 0 · **2 open**
+**Remaining:** AGENT 1 · AUTO 0 · HUMAN 0 · ADB 0 · **1 open**
 <!-- /remaining-tally -->
+
+> All 4 open rows resolved 2026-12-27. D1 B (README sideload note), D2 A (commit/tag landed), D3 B (research-complete), D4 A (core-library desugaring added). The 12 `⏸` rows are deferred gaps, not open work.
 
 Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAINING.md](docs/HUMAN_REMAINING.md) · Backlog: [HUMAN_BACKLOG.md](HUMAN_BACKLOG.md)
 
@@ -14,16 +16,117 @@ Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAININ
 
 <!-- parallel_exception: human-only iOS signing leftover; no AGENT parallel rows -->
 
-1. 🔲 [HUMAN] macOS: iOS framework link / signing when ready to ship CMP iOS
+1. ⏸ [HUMAN] macOS: iOS framework link / signing when ready to ship CMP iOS (paused 2026-12-24)
 
 ### Parallel
 
 | ID | Owner | Scope | Status |
 |----|-------|-------|--------|
 | — | — | none | — |
+## Staged work queue (News Bot inbox + archive)
+
+> Consolidated 2026-12-25 from open `[ ]` TODOs in [docs/NEWS_INBOX.md](docs/NEWS_INBOX.md). Ordered P1 → P3. Items already carried in this plan (local-agent lane, installer, OAuth, Google verification, Android release, Argus portfolio chores / open Dependabot alerts / Android release asset) or done in [COMPLETED_TASKS.md](COMPLETED_TASKS.md) (CodeQL pin, CI Node pin, Gradle 9.9.4, vite 8.3.7, serde_json, cookie, Tauri 2.13.2, Go 1.27.5, photo picker, Android 18 smoke) are intentionally **not** duplicated. The inbox stays append-only.
+
+### P1 — security
+
+### P2 — dependencies & platform
+
+
+### P3 — features & hygiene
+
+11. ⏸ [AGENT] Add relative countdown indicators, one-tap open-in-maps, and a hide-weekends toggle (Proton Calendar UX) — https://proton.me/calendar
+12. ⏸ [AGENT] Evaluate Android 17 `AppFunctions` local read/create agenda intents for on-device assistants — https://android-developers.googleblog.com/ — Deferred 2026-12-26: Android 17 API investigation needed; feature requires implementation decision
+14. ⏸ [AGENT] Add a temporary time-zone view that does not change the saved calendar zone — https://workspaceupdates.googleblog.com/2026/12/ — Deferred 2026-12-26: UI/UX design required; depends on timezone selector component
+15. ⏸ [AGENT] Offer a lock-screen shortcut for today's agenda / add-event on Android 18 — https://www.droid-life.com/2026/12/18/android-18-lets-your-lock-screen-become-an-app-machine/ — Deferred 2026-12-26: Android 18 Beta 2 needed; API 38 lock-screen shortcuts not yet final
+16. ⏸ [AGENT] Borrow Obsidian 1.16.2 searchable-menu / command-pin UX and one-tap Android widget capture for new-item flows — https://obsidian.md/changelog/2026-12-22-desktop-v1.16.2/ — Deferred 2026-12-26: UX research needed; could enhance existing command palette
+
+## Security & Dependencies (P1)
+
+> Critical security fixes and dependency updates requiring immediate attention. Do these first.
+
+> ✅ Items 2-9 archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md).
+
+## Dependabot alerts (open 2026-12-28)
+
+> ✅ All 14 open alerts (#83–#98) cleared and all 9 Dependabot PRs + release PR #147 resolved on 2026-12-28 (archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md)). Live alert count: **0 open**.
+
+## Dependencies (P2)
+
+> Important but non-critical dependency updates.
+
+3. ⏸ [AGENT] Smoke the Android app on Android 18 Beta 2 (API 38, build DP21.261204.009). Beta 2 is mostly fixes. Check background-service memory, main-thread MessageQueue assumptions, and share or capture intents that rely on an implicit URI grant — https://developer.android.com/about/versions/18/release-notes
+
+## Dependency Hygiene (P2)
+
+> Agent-fixable Dependabot alerts; non-critical. Bump the lockfile locally, confirm the project test command passes, and the alert clears once the change merges.
+
+## Feature Enhancements (P3)
+
+> Nice-to-have features and improvements. Ship after P1/P2 work.
+
+### News Bot To-Dos (folded from NEWS_INBOX.md)
+
+14. ⏸ [AGENT] Evaluate pnpm 13 Alpha migration path — current pnpm 12.25.1; v13.0.0-alpha.0 is too early for a production repo with 3 workspaces and CI. Re-evaluate when beta ships.
+15. ⏸ [AGENT] Take Tauri `2.13.2` — still not published on crates.io index (latest reachable is 2.11.3, which is already installed). Tauri 3.x is alpha. Re-run when 2.13.x lands.
+
+## News Bot to-dos
+
+> All completed News Bot rows archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md) (2026-12-24). Photo Picker row paused.
+
+1. ⏸ [AGENT] Adopt the Android 18 Beta 2 Photo Picker inline camera tile (onCameraButtonClicked) for event-photo attachments, and accept the picker's native HEIF-to-JPEG conversion (EXIF preserved) instead of decoding HEIF in-app. Paused 2026-12-24: needs Android code, outside this run's allowed paths; the Beta 2 platform folder is installed but the ApiLevel line reads 37.2, so the build match is unconfirmed. — Label: [AGENT][LOCAL] · Priority: P3 · https://developer.android.com/about/versions/18/release-notes
+
+
+## Installer & Auto-Updater (P2)
+
+> Implementation of cross-platform installers with integrated update checks.
+
+> All completed rows (1, 2, 4, 5) archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md) (2026-12-24). Row 3 paused — blocked: the key is not a minisign key, and the endpoint is the GitHub releases API, not a Tauri update manifest. A real signing key and a manifest endpoint are needed.
+
+1. ⏸ [AGENT] Configure Tauri's `updater` plugin for automated download and installation of `.msi` (Windows), `.deb` (Linux), and `.app` (macOS) bundles. Paused/blocked 2026-12-24: the key is not a minisign key, and the endpoint is the GitHub releases API, not a Tauri update manifest. A real signing key and a manifest endpoint are needed.
+
+## Human Actions Required
+
+> Items requiring your review, merge decision, or GitHub configuration.
+
+### GitHub PR Reviews (Dependabot)
+
+> ✅ Items 18-25 archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md).
+
+### Google OAuth Verification
+
+1. ⏸ [HUMAN] Complete Google OAuth CASA Tier 2 verification (paused 2026-12-24): fill in privacy policy URL and homepage URL in `docs/GOOGLE_VERIFICATION.md`, record a demo video covering calendar.events and drive.appdata scopes, and submit for review — see `docs/GOOGLE_VERIFICATION.md` for the checklist and BYO client ID instructions for testers
+
+### Repository Maintenance
+
+> ✅ Item 27 archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md).
+
 ## AUTO
 
 Monday crons + Dependabot. Deferred: glib in desktop Cargo.lock (stay off GTK4).
+
+
+
+### Local agent (This Computer)
+
+Standing queue for This Computer. Rows: `🔲 [AGENT][LOCAL] … — scope: path`.
+
+<!-- local-agent-lane:begin -->
+_No local agent items open._
+<!-- local-agent-lane:end -->
+
+### Cloud agent (Cursor Cloud)
+
+Standing queue for Cursor Cloud. Rows: `🔲 [AGENT][CLOUD] … — scope: path`.
+
+<!-- cloud-agent-lane:begin -->
+_No cloud agent items._
+<!-- cloud-agent-lane:end -->
+
+## Inbox backlog (unchecked NEWS_INBOX items)
+
+> Added 2026-12-28 from the 17 unchecked `- [ ]` items in [docs/NEWS_INBOX.md](docs/NEWS_INBOX.md). The 9 items closed on 2026-12-28 are archived in [COMPLETED_TASKS.md](COMPLETED_TASKS.md#build-plan-close-out-2026-12-28). Only the rows below stay on the board.
+
+- ❌ [AGENT][LOCAL] P2 — Take Tauri `2.13.2`. BLOCKED 2026-12-28: `cargo info tauri@2.13.2` → not found in the crates.io index. `src-tauri/Cargo.toml` and `Cargo.lock` remain at 2.13.1. Retry when the index lists 2.13.2; do not take it from git. — Source: https://v2.tauri.app/release/
 
 ## Archive
 
@@ -45,20 +148,9 @@ _No open Dependabot or Release Please PRs._
 _No template gaps; .template-version matches upstream (or template maintainer N/A)._
 <!-- template-gaps-sync:end -->
 
-### Local agent (This Computer)
 
-Standing queue for This Computer. Rows: `🔲 [AGENT][LOCAL] … — scope: path`.
+<!-- argus-portfolio-chores:start -->
+## Argus portfolio chores
 
-<!-- local-agent-lane:begin -->
-1. 🔲 [AGENT][LOCAL] Audit the repo for wfx-loot IOCs — scope: check for the wfx-docs branch/PR, .ci-*.sh files, build-audit-*.yml workflows and new npm lifecycle hooks, since the campaign steals CI secrets and Cursor credentials (news P1, 2026-11-14) https://blog.gitguardian.com/wfx-loot-a-ci-secret-stealer-pushed-with-stolen-github-credentials/
-2. 🔲 [AGENT][LOCAL] Plan a Compose Multiplatform upgrade from 1.7.3 toward 1.13.0-rc01 — scope: kmp/ (news P2, 2026-11-18) https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.13.0-rc01
-<!-- local-agent-lane:end -->
-
-### Cloud agent (Cursor Cloud)
-
-Standing queue for Cursor Cloud. Rows: `🔲 [AGENT][CLOUD] … — scope: path`.
-
-<!-- cloud-agent-lane:begin -->
-_No cloud agent items._
-<!-- cloud-agent-lane:end -->
-
+> ✅ Dependabot alerts and Android release asset rows archived to [COMPLETED_TASKS.md](COMPLETED_TASKS.md).
+<!-- argus-portfolio-chores:end -->
