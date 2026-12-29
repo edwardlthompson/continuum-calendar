@@ -10,6 +10,7 @@ import { downloadIcsFile } from '../services/ics'
 import { loadIcsSubscriptions, unsubscribeIcs } from '../services/icsSubscribe'
 import { exportSettingsJson, importSettingsJson } from '../services/settingsSync'
 import { claimDefaultCalendar, isDefaultCalendar } from './claimDefaultCalendar'
+import { SettingsDuplicates } from './SettingsDuplicates'
 import { textMatches } from './settingsCatalog'
 import type { SettingsSectionProps } from './settingsTypes'
 
@@ -35,6 +36,10 @@ export function SettingsData({ form, query }: SettingsSectionProps) {
       'Reset',
       'default calendar',
       'webcal',
+      'duplicate',
+      'duplicates',
+      'birthday',
+      'birthdays',
     )
   ) {
     return null
@@ -78,6 +83,7 @@ export function SettingsData({ form, query }: SettingsSectionProps) {
           }}
         />
       </label>
+      <SettingsDuplicates form={form} />
       <button type="button" className="rounded border border-[var(--cc-border)] px-2 py-1" onClick={() => form.onOpenCalendarLink()}>
         Open calendar link…
       </button>

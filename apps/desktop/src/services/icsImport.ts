@@ -1,6 +1,8 @@
 import { logicalCalendarId, type CalendarEvent, type CalendarListEntry } from '@continuum/shared'
-import { loadCalendars, saveCalendars, upsertEvents } from '../data/localStore'
+import { loadCalendars, loadEvents, saveCalendars, upsertEvents } from '../data/localStore'
+import { filterIncomingIcsEvents } from './duplicateEvents'
 import { parseIcs } from './ics'
+import { loadLocalSettings } from './settingsSync'
 
 const MAX_ICS_BYTES = 2_000_000
 const FETCH_TIMEOUT_MS = 20_000
@@ -23,15 +25,28 @@ export function ensureIcsImportCalendar(): CalendarListEntry {
   return entry
 }
 
-export function importIcsText(text: string): { events: CalendarEvent[]; count: number } {
+/**
+ * Import an ICS file. Events already stored (from Google sync, local, or an earlier import) are
+ * skipped so re-importing a Google export does not double every event, and Google birthday rows
+ * are skipped while "Show Google automated birthdays" is off.
+ */
+export function importIcsText(
+  text: string,
+  opts?: { skipBirthdays?: boolean },
+): { events: CalendarEvent[]; count: number; skippedDuplicates: number; skippedBirthdays: number } {
   if (text.length > MAX_ICS_BYTES) {
     throw new Error(`ICS file too large (max ${MAX_ICS_BYTES} bytes)`)
   }
   ensureIcsImportCalendar()
   const imported = parseIcs(text, 'ics-import')
   if (!imported.length) throw new Error('No events found in ICS')
-  const events = upsertEvents(imported)
-  return { events, count: imported.length }
+  const { accepted, skippedDuplicates, skippedBirthdays } = filterIncomingIcsEvents(
+    imported,
+    loadEvents(),
+    { skipBirthdays: opts?.skipBirthdays ?? !loadLocalSettings().showContactBirthdays },
+  )
+  const events = upsertEvents(accepted)
+  return { events, count: accepted.length, skippedDuplicates, skippedBirthdays }
 }
 
 /** Map webcal → https. */

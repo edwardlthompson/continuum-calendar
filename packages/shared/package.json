@@ -11,7 +11,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/agenda.test.ts src/agendaFold.test.ts src/conflicts.test.ts src/localEvents.test.ts src/recurrence.test.ts"
+    "test": "node --experimental-strip-types --test src/agenda.test.ts src/agendaFold.test.ts src/conflicts.test.ts src/localEvents.test.ts src/recurrence.test.ts src/birthdays.test.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

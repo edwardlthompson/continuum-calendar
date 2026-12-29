@@ -688,14 +688,18 @@ export default function App() {
   const applyIcsText = useCallback(
     (text: string) => {
       try {
-        const { events: next, count } = importIcsText(text)
+        const { events: next, count, skippedDuplicates, skippedBirthdays } = importIcsText(text)
         setEvents(next)
         setCalendars(loadCalendars())
         noteLocalEventsChanged()
         if (signedIn) {
           void pushLocalEventsNow().catch((e) => continuumLogger.error('Local events push failed', e))
         }
-        flash(`Imported ${count} events`)
+        const skipped = [
+          skippedDuplicates ? `${skippedDuplicates} already here` : '',
+          skippedBirthdays ? `${skippedBirthdays} birthdays hidden` : '',
+        ].filter(Boolean)
+        flash(`Imported ${count} events${skipped.length ? ` (skipped ${skipped.join(', ')})` : ''}`)
       } catch (e) {
         continuumLogger.error('ICS import failed', e)
         flash(e instanceof Error ? e.message : 'ICS import failed')

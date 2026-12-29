@@ -1,4 +1,4 @@
-import type { CalendarEvent, CalendarSource } from '@continuum/shared'
+import { isBirthdayCalendarLabel, type CalendarEvent, type CalendarSource } from '@continuum/shared'
 
 function formatIcsDate(iso: string, allDay?: boolean): string {
   if (allDay) return iso.slice(0, 10).replace(/-/g, '')
@@ -41,6 +41,9 @@ export function parseIcs(
 ): CalendarEvent[] {
   const events: CalendarEvent[] = []
   const blocks = ics.split('BEGIN:VEVENT').slice(1)
+  // Google "Birthdays" calendar exports name the calendar; tag its events so the birthday toggle applies.
+  const calName = ics.match(/^X-WR-CALNAME:(.*)$/m)?.[1]?.trim()
+  const calIsBirthday = isBirthdayCalendarLabel(calName)
   let i = 0
   for (const block of blocks) {
     const body = block.split('END:VEVENT')[0] ?? ''
@@ -60,10 +63,13 @@ export function parseIcs(
       if (!m) return v
       return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}.000Z`
     }
+    const uid = get('UID')
+    const isBirthday = calIsBirthday || isBirthdayCalendarLabel(uid)
     events.push({
-      id: get('UID') ?? `ics-${Date.now()}-${i++}`,
+      id: uid ?? `ics-${Date.now()}-${i++}`,
       calendarId,
       source: opts?.source ?? 'ics_import',
+      ...(isBirthday ? { eventType: 'birthday' } : {}),
       title: summary,
       description: get('DESCRIPTION')?.replace(/\\n/g, '\n'),
       location: get('LOCATION'),
