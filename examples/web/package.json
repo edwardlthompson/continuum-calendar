@@ -42,6 +42,6 @@
     "qs": ">=6.17.1"
   },
   "dependencies": {
-    "minimatch": "11.0.22"
+    "minimatch": "11.0.25"
   }
 }
