@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   CONTINUUM_OPEN_DAY_COLOR,
   buildAgendaSections,
@@ -14,8 +14,14 @@ import {
   type CalendarListEntry,
   type WorkingHours,
 } from '@continuum/shared'
-import { OpenMark } from '../illustrations/Marks'
-import { formatEventTimeRange } from '../utils/timeFormat'
+import { EventRow, OpenDayButton } from './AgendaRows'
+import { nextExtraDays, shouldExtendAgenda } from '../agenda/agendaWindow'
+import {
+  computeAgendaVirtualRange,
+  estimateSectionHeight,
+  sectionIndexForDate,
+  sectionOffset,
+} from '../agenda/agendaVirtual'
 
 interface AgendaViewProps {
   events: CalendarEvent[]
@@ -32,10 +38,6 @@ interface AgendaViewProps {
   onOpenDay?: (dateKey: string) => void
   focusDate?: string
   focusSeq?: number
-}
-
-function displayTitle(title: string, redact: boolean): string {
-  return redact ? '••••••••' : title
 }
 
 function addDays(dateKey: string, n: number): string {
@@ -66,7 +68,10 @@ export function AgendaView({
   }, [])
 
   const start = localDateKey(nowMs)
-  const end = useMemo(() => addDays(start, rangeDays), [start, rangeDays])
+  // Infinite scroll: rows past the configured range appear as the user nears the bottom.
+  const [extraDays, setExtraDays] = useState(0)
+  const end = useMemo(() => addDays(start, rangeDays + extraDays), [start, rangeDays, extraDays])
+  const scrollRef = useRef<HTMLDivElement>(null)
   const workEnd = workingHours.end || '17:00'
 
   const sections = useMemo(
@@ -85,6 +90,39 @@ export function AgendaView({
   const [showFolded, setShowFolded] = useState(false)
   const visibleSections = showFolded ? sections : folded.visible
 
+  // Only sections near the viewport are mounted; the rest are spacer padding.
+  const rowPx = density === 'compact' ? 44 : 52
+  const heights = useMemo(
+    () => visibleSections.map((s) => estimateSectionHeight(s.events.length, rowPx)),
+    [visibleSections, rowPx],
+  )
+  const [scrollTop, setScrollTop] = useState(0)
+  const [viewportPx, setViewportPx] = useState(800)
+  const range = useMemo(
+    () => computeAgendaVirtualRange(heights, scrollTop, viewportPx),
+    [heights, scrollTop, viewportPx],
+  )
+  const measureViewport = () => {
+    const el = scrollRef.current
+    if (!el) return
+    setScrollTop(el.scrollTop)
+    setViewportPx(el.clientHeight)
+  }
+  useEffect(() => {
+    measureViewport()
+    window.addEventListener('resize', measureViewport)
+    return () => window.removeEventListener('resize', measureViewport)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Short lists never scroll, so no scroll event would extend them: grow until they can.
+  useEffect(() => {
+    const el = scrollRef.current
+    if (el && shouldExtendAgenda(0, el.clientHeight, el.scrollHeight)) {
+      setExtraDays((d) => nextExtraDays(d))
+    }
+  }, [visibleSections.length, extraDays])
+
   const colorByCal = useMemo(() => {
     const m = new Map<string, string>()
     for (const c of calendars) m.set(c.id, c.color)
@@ -93,15 +131,53 @@ export function AgendaView({
 
   const pad = density === 'compact' ? 'py-1' : 'py-2'
 
+  // Jump to a day: set the estimated offset first so its row mounts, then refine with scrollIntoView.
+  const pendingFocusRef = useRef<string | null>(null)
   useEffect(() => {
     if (!focusDate) return
-    document.getElementById(`agenda-${focusDate}`)?.scrollIntoView({ block: 'start' })
+    const el = scrollRef.current
+    const idx = sectionIndexForDate(
+      visibleSections.map((s) => s.date),
+      focusDate,
+    )
+    if (!el || idx < 0) {
+      document.getElementById(`agenda-${focusDate}`)?.scrollIntoView({ block: 'start' })
+      return
+    }
+    const top = sectionOffset(heights, idx)
+    el.scrollTop = top
+    setScrollTop(top)
+    pendingFocusRef.current = focusDate
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusDate, focusSeq])
+  useEffect(() => {
+    const want = pendingFocusRef.current
+    if (!want) return
+    const node = document.getElementById(`agenda-${want}`)
+    if (node) {
+      node.scrollIntoView({ block: 'start' })
+      pendingFocusRef.current = null
+    }
+  })
 
   return (
-    <div className="h-full overflow-auto rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface)] p-3">
-      <ul className="space-y-3">
-        {visibleSections.map((section) => {
+    <div
+      ref={scrollRef}
+      className="h-full overflow-auto rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface)] p-3"
+      onScroll={(e) => {
+        const el = e.currentTarget
+        setScrollTop(el.scrollTop)
+        setViewportPx(el.clientHeight)
+        if (shouldExtendAgenda(el.scrollTop, el.clientHeight, el.scrollHeight)) {
+          setExtraDays((d) => nextExtraDays(d))
+        }
+      }}
+    >
+      <ul
+        className="space-y-3"
+        style={{ paddingTop: range.topPad, paddingBottom: range.bottomPad }}
+      >
+        {visibleSections.slice(range.start, range.end).map((section) => {
           const isToday = section.date === start
           const jumpTarget = focusDate === section.date
           const header = formatAgendaSectionTitle(section.date, start)
@@ -214,86 +290,5 @@ export function AgendaView({
         ) : null}
       </ul>
     </div>
-  )
-}
-
-function OpenDayButton({
-  dateKey,
-  pad,
-  onOpenDay,
-}: {
-  dateKey: string
-  pad: string
-  onOpenDay?: (dateKey: string) => void
-}) {
-  return (
-    <button
-      type="button"
-      className={`cc-open w-full rounded-md px-1 text-left text-sm font-medium hover:bg-[var(--cc-accent-soft)] ${pad}`}
-      aria-label={`Open ${dateKey}, schedule an event`}
-      onClick={() => onOpenDay?.(dateKey)}
-    >
-      <OpenMark />
-      Open
-    </button>
-  )
-}
-
-function EventRow({
-  ev,
-  bar,
-  pad,
-  redactTitles,
-  use24HourFormat,
-  dimmed,
-  conflict,
-  onSelectEvent,
-}: {
-  ev: CalendarEvent
-  bar: string
-  pad: string
-  redactTitles: boolean
-  use24HourFormat: boolean
-  dimmed: boolean
-  conflict?: boolean
-  onSelectEvent?: (event: CalendarEvent) => void
-}) {
-  return (
-    <li className={dimmed ? 'opacity-45' : undefined}>
-      <button
-        type="button"
-        className={`flex w-full gap-2 rounded-md px-1 text-left hover:bg-[var(--cc-accent-soft)] ${pad} ${
-          conflict ? 'ring-1 ring-amber-400/80 bg-amber-50/50 dark:bg-amber-950/20' : ''
-        }`}
-        aria-label={`${displayTitle(ev.title, redactTitles)}, ${formatEventTimeRange(ev.start, ev.end, use24HourFormat, ev.allDay)}${conflict ? ', scheduling conflict' : ''}`}
-        onClick={() => onSelectEvent?.(ev)}
-      >
-        <span
-          className="mt-0.5 w-1 shrink-0 self-stretch rounded-full"
-          style={{ backgroundColor: conflict ? '#eab308' : bar, minHeight: '2.25rem' }}
-          aria-hidden
-        />
-        {conflict ? (
-          <span
-            className="cc-conflict-badge mt-0.5 shrink-0"
-            title="Scheduling conflict"
-            aria-label="Scheduling conflict"
-          >
-            ⚠️
-          </span>
-        ) : null}
-        <span className="min-w-0 flex-1">
-          <span
-            className="block truncate text-sm font-medium"
-            style={{ color: 'var(--cc-text)' }}
-          >
-            {displayTitle(ev.title, redactTitles)}
-          </span>
-          <span className="block text-xs" style={{ color: 'var(--cc-muted)' }}>
-            {formatEventTimeRange(ev.start, ev.end, use24HourFormat, ev.allDay)}
-          </span>
-        </span>
-      </button>
-    </li>
   )
 }

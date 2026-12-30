@@ -3,7 +3,8 @@
   "identifier": "default",
   "description": "enables the default permissions",
   "windows": [
-    "main"
+    "main",
+    "flyout"
   ],
   "permissions": [
     "core:default",
@@ -17,6 +18,8 @@
     "allow-read-text-file-limited",
     "allow-suggest-locations",
     "allow-set-day-badge",
+    "allow-flyout-hide",
+    "allow-flyout-open-main",
     "allow-set-window-behavior",
     "allow-claim-default-calendar",
     "allow-is-default-calendar",

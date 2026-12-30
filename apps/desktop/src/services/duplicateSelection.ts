@@ -18,6 +18,15 @@ export function formatSourceLabel(source: CalendarEvent['source']): string {
   return SOURCE_LABELS[source ?? 'local'] ?? String(source ?? 'Local')
 }
 
+/** Sources whose copies are owned by a server or feed and can reappear on the next sync. */
+const SERVER_OWNED_SOURCES: ReadonlySet<string> = new Set(['caldav', 'holidays'])
+
+/** Warning text for rows whose deletion is only local until the server copy is removed. Null otherwise. */
+export function serverCopyWarning(source: CalendarEvent['source']): string | null {
+  if (!source || !SERVER_OWNED_SOURCES.has(source)) return null
+  return `${formatSourceLabel(source)} copy: may reappear on next sync`
+}
+
 /** Short human-readable date/time summary for a review row (ISO date + local-ish HH:MM when timed). */
 export function formatEventRowWhen(e: CalendarEvent): string {
   const date = (e.start ?? '').slice(0, 10)

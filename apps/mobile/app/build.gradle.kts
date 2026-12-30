@@ -311,7 +311,11 @@ tasks.register("compileDebugKotlin") {
 }
 
 dependencies {
-    implementation(libs.fossify.commons)
+    implementation(libs.fossify.commons) {
+        // Commons pulls the 2017 com.android.support:support-compat, whose classes duplicate
+        // androidx.core's legacy android.support.v4 shims and fail the debug dex merge.
+        exclude(group = "com.android.support")
+    }
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.swiperefreshlayout)
     implementation(libs.androidx.print)
@@ -319,6 +323,7 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.security.crypto)
+    implementation(libs.androidx.biometric)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.runner)

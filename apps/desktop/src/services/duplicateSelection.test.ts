@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { CalendarEvent } from '@continuum/shared'
 import {
+  serverCopyWarning,
   clearSelection,
   eventRowKey,
   formatEventRowWhen,
@@ -104,4 +105,12 @@ test('formatEventRowWhen and formatSourceLabel produce clear labels', () => {
   assert.equal(formatSourceLabel('local'), 'Local')
   assert.equal(formatSourceLabel('caldav'), 'CalDAV')
   assert.equal(formatSourceLabel('google'), 'Google')
+})
+
+test('serverCopyWarning flags CalDAV and holiday rows only', () => {
+  assert.match(serverCopyWarning('caldav') ?? '', /CalDAV copy: may reappear on next sync/)
+  assert.match(serverCopyWarning('holidays') ?? '', /reappear/)
+  assert.equal(serverCopyWarning('local'), null)
+  assert.equal(serverCopyWarning('google'), null)
+  assert.equal(serverCopyWarning(undefined), null)
 })

@@ -180,3 +180,57 @@ html[data-theme='dark'] .cc-native-field {
   color: var(--cc-on-warn);
   font-weight: 700;
 }
+
+/* Printable view: keep the calendar grid, drop chrome, overlays and controls. */
+@media print {
+  html, body { background: #fff !important; color: #000 !important; }
+  .no-print, [role="dialog"], [role="menu"], [role="listbox"], [data-hotkey-sheet] { display: none !important; }
+  * { box-shadow: none !important; text-shadow: none !important; }
+  @page { margin: 12mm; }
+}
+
+/* Print agenda sheet: hidden on screen, shown alone while body.printing-agenda is set. */
+.print-agenda-sheet { display: none; }
+@media print {
+  body.printing-agenda #root { display: none !important; }
+  body.printing-agenda .print-agenda-sheet { display: block !important; }
+  .print-agenda-page { break-after: page; page-break-after: always; }
+  .print-agenda-page:last-child { break-after: auto; page-break-after: auto; }
+  .print-agenda-page h2 { font-size: 11pt; font-weight: 700; margin: 6pt 0 2pt; }
+  .print-agenda-page ul { list-style: none; margin: 0; padding: 0; }
+  .print-agenda-page .print-agenda-event { font-size: 10pt; margin-left: 10pt; }
+  .print-agenda-time { display: inline-block; min-width: 9em; font-variant-numeric: tabular-nums; }
+  .print-agenda-open { font-size: 9pt; color: #555; margin: 0 0 0 10pt; }
+}
+
+/* Weekly print sheet: one fixed-height page per week on a seven-column grid. */
+.print-week-page { display: none; }
+@media print {
+  body.printing-agenda .print-week-page {
+    display: block !important;
+    height: 240mm;
+    break-after: page;
+    page-break-after: always;
+  }
+  body.printing-agenda .print-week-page:last-child { break-after: auto; page-break-after: auto; }
+  .print-week-grid {
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    border-top: 0.6pt solid #000;
+  }
+  .print-week-cell {
+    min-width: 0;
+    overflow: hidden;
+    padding: 3pt 4pt;
+    border-right: 0.4pt solid #999;
+    font-size: 8.5pt;
+  }
+  .print-week-cell:last-child { border-right: none; }
+  .print-week-cell h2 { font-size: 9pt; font-weight: 700; margin: 0 0 3pt; }
+  .print-week-cell ul { list-style: none; margin: 0; padding: 0; }
+  .print-week-cell .print-agenda-event { margin: 0 0 2pt; }
+  .print-week-cell .print-agenda-time { display: block; min-width: 0; font-variant-numeric: tabular-nums; }
+  .print-week-cell .print-agenda-open,
+  .print-week-more { font-size: 8pt; color: #555; margin: 2pt 0 0; }
+}

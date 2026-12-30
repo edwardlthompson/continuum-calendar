@@ -2,20 +2,19 @@ import { useEffect, useState } from 'react'
 import { SplashMark } from '../illustrations/Marks'
 
 /** Neon marketing splash — short fade on cold start. App icon stays flat 2D mark. */
+function prefersReducedMotion(): boolean {
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  } catch {
+    return false
+  }
+}
+
 export function ContinuumSplash() {
-  const [phase, setPhase] = useState<'in' | 'out' | 'done'>('in')
+  const [phase, setPhase] = useState<'in' | 'out' | 'done'>(() => (prefersReducedMotion() ? 'done' : 'in'))
 
   useEffect(() => {
-    let reduce = false
-    try {
-      reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    } catch {
-      reduce = false
-    }
-    if (reduce) {
-      setPhase('done')
-      return
-    }
+    if (prefersReducedMotion()) return
     const fade = window.setTimeout(() => setPhase('out'), 1200)
     const done = window.setTimeout(() => setPhase('done'), 1700)
     return () => {

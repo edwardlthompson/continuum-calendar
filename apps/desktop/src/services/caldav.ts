@@ -56,7 +56,7 @@ export async function discoverCalDavCalendars(account: CalDavAccount): Promise<C
       displayName: name,
       color: '#2a9d8f',
       visible: true,
-      writable: false,
+      writable: true,
       source: 'caldav',
       logicalId: logicalCalendarId('caldav', id),
     },

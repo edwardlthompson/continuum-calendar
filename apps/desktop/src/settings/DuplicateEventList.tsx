@@ -4,6 +4,7 @@ import {
   formatEventRowWhen,
   formatSourceLabel,
   selectionState,
+  serverCopyWarning,
 } from '../services/duplicateSelection'
 
 interface DuplicateEventListProps {
@@ -69,6 +70,7 @@ export function DuplicateEventList({
           const checked = selected.has(key)
           const when = formatEventRowWhen(event)
           const source = formatSourceLabel(event.source)
+          const warning = serverCopyWarning(event.source)
           return (
             <label
               key={key}
@@ -87,6 +89,15 @@ export function DuplicateEventList({
                 <span className="block truncate text-[11px] text-[var(--cc-muted)]">
                   {when ? `${when} · ${source}` : source}
                 </span>
+                {warning ? (
+                  <span
+                    className="mt-0.5 inline-block rounded bg-[var(--cc-surface-2,transparent)] px-1 text-[10px] text-[var(--cc-muted)]"
+                    title={warning}
+                    data-testid="server-copy-badge"
+                  >
+                    ⚠ {warning}
+                  </span>
+                ) : null}
               </span>
             </label>
           )

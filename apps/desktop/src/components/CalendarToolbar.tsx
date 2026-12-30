@@ -1,7 +1,8 @@
 import type { Ref } from 'react'
-import type { WeekHourDisplay } from '@continuum/shared'
+import type { SavedFilter, WeekHourDisplay } from '@continuum/shared'
 import { hotkeyTitle } from '../hooks/desktopHotkeys'
 import { DateOnlyField } from './DateTimeLocalField'
+import { SavedFilterChips } from './SavedFilterChips'
 
 export type MainView = 'agenda' | 'rolling' | 'month' | 'year'
 
@@ -24,21 +25,25 @@ export function CalendarToolbar(props: {
   firstDayOfWeek?: number
   weekHourDisplay?: WeekHourDisplay
   onWeekHourDisplay?: (mode: WeekHourDisplay) => void
+  savedFilters?: SavedFilter[]
+  onSaveFilter?: (query: string) => void
+  onRemoveFilter?: (id: string) => void
 }) {
+  const { firstDayOfWeek, jumpDate, onJumpDate, onQuery, onRemoveFilter, onSaveFilter, onToday, onView, onWeekHourDisplay, query, savedFilters, searchRef, view, weekHourDisplay } = props
   const btn = (id: MainView, label: string, hint: string) => (
     <button
       type="button"
-      className={`cc-btn rounded text-sm ${props.view === id ? 'bg-[var(--cc-accent)] text-[var(--cc-on-accent)]' : 'border border-[var(--cc-border)]'}`}
-      aria-pressed={props.view === id}
+      className={`cc-btn rounded text-sm ${view === id ? 'bg-[var(--cc-accent)] text-[var(--cc-on-accent)]' : 'border border-[var(--cc-border)]'}`}
+      aria-pressed={view === id}
       title={hotkeyTitle(label, hint)}
-      onClick={() => props.onView(id)}
+      onClick={() => onView(id)}
     >
       {label}
     </button>
   )
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
-      <span className="text-sm text-[var(--cc-muted)]">{VIEW_SUBTITLE[props.view]}</span>
+      <span className="text-sm text-[var(--cc-muted)]">{VIEW_SUBTITLE[view]}</span>
       {btn('agenda', 'Agenda', '1')}
       {btn('rolling', 'Week', '2')}
       {btn('month', 'Month', '3')}
@@ -48,30 +53,39 @@ export function CalendarToolbar(props: {
         className="cc-btn rounded border border-[var(--cc-border)] text-sm hover:bg-[var(--cc-accent-soft)]"
         aria-label="Go to today"
         title={hotkeyTitle('Today', 'T')}
-        onClick={props.onToday}
+        onClick={onToday}
       >
         Today
       </button>
       <input
-        ref={props.searchRef}
+        ref={searchRef}
         type="search"
         className="cc-native-field min-w-0 max-w-xs rounded border border-[var(--cc-border)] px-2 py-1 text-sm"
         placeholder="Search"
-        value={props.query}
-        onChange={(e) => props.onQuery(e.target.value)}
+        value={query}
+        onChange={(e) => onQuery(e.target.value)}
         aria-label="Search events"
         title={hotkeyTitle('Search events', '/ or F')}
       />
+      {onSaveFilter && onRemoveFilter ? (
+        <SavedFilterChips
+          query={query}
+          savedFilters={savedFilters ?? []}
+          onSave={onSaveFilter}
+          onApply={onQuery}
+          onRemove={onRemoveFilter}
+        />
+      ) : null}
       <div className="flex items-center gap-1 text-sm text-[var(--cc-muted)]" title={hotkeyTitle('Go to date', 'G')}>
         Go to
         <DateOnlyField
-          value={props.jumpDate}
-          onChange={props.onJumpDate}
-          firstDayOfWeek={props.firstDayOfWeek}
+          value={jumpDate}
+          onChange={onJumpDate}
+          firstDayOfWeek={firstDayOfWeek}
           ariaLabel="Go to date"
         />
       </div>
-      {props.view === 'rolling' && props.onWeekHourDisplay ? (
+      {view === 'rolling' && onWeekHourDisplay ? (
         <div
           className="flex items-center gap-0.5 rounded border border-[var(--cc-border)] p-0.5"
           role="group"
@@ -80,26 +94,26 @@ export function CalendarToolbar(props: {
           <button
             type="button"
             className={`cc-btn rounded px-2 py-0.5 text-xs ${
-              props.weekHourDisplay === 'scroll'
+              weekHourDisplay === 'scroll'
                 ? 'bg-[var(--cc-accent)] text-[var(--cc-on-accent)]'
                 : ''
             }`}
-            aria-pressed={props.weekHourDisplay === 'scroll'}
+            aria-pressed={weekHourDisplay === 'scroll'}
             title="Scroll the full day"
-            onClick={() => props.onWeekHourDisplay?.('scroll')}
+            onClick={() => onWeekHourDisplay?.('scroll')}
           >
             Scroll
           </button>
           <button
             type="button"
             className={`cc-btn rounded px-2 py-0.5 text-xs ${
-              props.weekHourDisplay === 'fit24'
+              weekHourDisplay === 'fit24'
                 ? 'bg-[var(--cc-accent)] text-[var(--cc-on-accent)]'
                 : ''
             }`}
-            aria-pressed={props.weekHourDisplay === 'fit24'}
+            aria-pressed={weekHourDisplay === 'fit24'}
             title="Fit all 24 hours in the view"
-            onClick={() => props.onWeekHourDisplay?.('fit24')}
+            onClick={() => onWeekHourDisplay?.('fit24')}
           >
             Fit 24h
           </button>

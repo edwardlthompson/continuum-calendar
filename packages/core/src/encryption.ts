@@ -1,5 +1,14 @@
 import type { EventRecord, EventPayload } from './merge';
-import { deriveKey, encryptPayload, decryptPayload, generateSalt, type EncryptedEnvelope } from './crypto';
+import {
+  ENVELOPE_AAD_VERSION,
+  base64ToBytes,
+  buildEnvelopeAad,
+  bytesToBase64,
+  decryptPayload,
+  deriveKey,
+  encryptPayload,
+  generateSalt,
+} from './crypto';
 
 export interface EncryptedRecord {
   v: 1;
@@ -15,6 +24,7 @@ export interface EncryptedRecord {
     salt: string;
     nonce: string;
     ct: string;
+    aad?: typeof ENVELOPE_AAD_VERSION;
   };
 }
 
@@ -22,29 +32,38 @@ export async function encryptRecord(record: EventRecord, passphrase: string): Pr
   const salt = generateSalt();
   const key = await deriveKey(passphrase, salt);
   const payload: EventPayload = { ...record.payload };
-  const encrypted = await encryptPayload(payload, key);
+  const meta = { v: 1 as const, id: record.id, rev: record.rev, deviceId: record.deviceId, deleted: !!record.deleted };
+  const encrypted = await encryptPayload(payload, key, buildEnvelopeAad(meta));
   return {
-    v: 1,
-    id: record.id,
-    rev: record.rev,
-    deviceId: record.deviceId,
-    deleted: !!record.deleted,
+    ...meta,
     deletedAt: record.deletedAt,
     updatedAt: record.updatedAt,
     enc: {
       ...encrypted.enc,
-      salt: btoa(String.fromCharCode(...salt)),
+      salt: bytesToBase64(salt),
     },
   };
 }
 
 export async function decryptRecord(envelope: EncryptedRecord, passphrase: string): Promise<EventRecord> {
-  const salt = Uint8Array.from(atob(envelope.enc.salt), c => c.charCodeAt(0));
+  const salt = base64ToBytes(envelope.enc.salt);
   const key = await deriveKey(passphrase, salt);
+  // Legacy envelopes (no `aad` marker) were encrypted without AAD and must still decrypt.
+  const aad =
+    envelope.enc.aad === ENVELOPE_AAD_VERSION
+      ? buildEnvelopeAad({
+          v: 1,
+          id: envelope.id,
+          rev: envelope.rev,
+          deviceId: envelope.deviceId,
+          deleted: !!envelope.deleted,
+        })
+      : undefined;
   try {
     const payload = await decryptPayload(
       { v: 1, id: '', rev: 0, deviceId: '', deleted: false, enc: envelope.enc },
       key,
+      aad,
     );
     return {
       id: envelope.id,

@@ -1,16 +1,23 @@
 //! Register Continuum as the default calendar handler (MIME + webcal).
 //! Prefer the packaged `.deb` desktop file so a second user-local copy is not created.
 
+#[cfg(target_os = "linux")]
 use std::fs;
+
+#[cfg(any(target_os = "linux", test))]
 use std::path::{Path, PathBuf};
+#[cfg(any(target_os = "linux", test))]
 use std::process::Command;
 
+#[cfg(any(target_os = "linux", test))]
 const FALLBACK_DESKTOP_ID: &str = "org.continuumcalendar.app.desktop";
+#[cfg(any(target_os = "linux", test))]
 const PACKAGED_DESKTOP_IDS: &[&str] = &[
     "continuum-calendar.desktop",
     "org.continuumcalendar.app.desktop",
     "Continuum Calendar.desktop",
 ];
+#[cfg(any(target_os = "linux", test))]
 const MIME_TYPES: &[&str] = &[
     "text/calendar",
     "application/ics",
@@ -18,6 +25,7 @@ const MIME_TYPES: &[&str] = &[
     "x-scheme-handler/webcals",
 ];
 
+#[cfg(any(target_os = "linux", test))]
 fn applications_dir() -> PathBuf {
     let base = std::env::var_os("XDG_DATA_HOME")
         .map(PathBuf::from)
@@ -29,16 +37,19 @@ fn applications_dir() -> PathBuf {
     base.join("applications")
 }
 
+#[cfg(any(target_os = "linux", test))]
 fn dirs_fallback_home() -> Option<PathBuf> {
     std::env::var_os("HOME").map(PathBuf::from)
 }
 
+#[cfg(any(target_os = "linux", test))]
 fn packaged_desktop_id() -> Option<&'static str> {
     PACKAGED_DESKTOP_IDS.iter().copied().find(|id| {
         Path::new("/usr/share/applications").join(id).is_file()
     })
 }
 
+#[cfg(any(target_os = "linux", test))]
 fn desktop_file_contents(exec: &Path) -> String {
     let exec_s = exec.display().to_string();
     format!(
@@ -58,6 +69,7 @@ StartupNotify=true\n"
     )
 }
 
+#[cfg(any(target_os = "linux", test))]
 fn run_checked(cmd: &str, args: &[&str]) -> Result<(), String> {
     let status = Command::new(cmd)
         .args(args)
@@ -70,6 +82,7 @@ fn run_checked(cmd: &str, args: &[&str]) -> Result<(), String> {
     }
 }
 
+#[cfg(any(target_os = "linux", test))]
 fn claim_mimes(desktop_id: &str) -> Result<Vec<String>, String> {
     for mime in MIME_TYPES {
         run_checked("xdg-mime", &["default", desktop_id, mime])?;

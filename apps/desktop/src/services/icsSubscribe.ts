@@ -2,6 +2,7 @@ import { logicalCalendarId, type CalendarEvent, type CalendarListEntry } from '@
 import { replaceEventsForCalendar } from '../data/eventReplace'
 import { loadCalendars, loadEvents, saveCalendars } from '../data/localStore'
 import { fetchIcsFromUrl, normalizeIcsUrl } from './icsImport'
+import { isNetworkSyncAllowed } from './networkGate'
 import { parseIcs } from './ics'
 import { displayNameFromIcsUrl, subscriptionCalendarId } from './icsSubscribeId'
 
@@ -51,6 +52,8 @@ function patchSub(id: string, patch: Partial<IcsSubscription>): void {
 }
 
 export async function refreshIcsSubscriptions(): Promise<CalendarEvent[]> {
+  // Offline: keep the cached subscription events as they are.
+  if (!isNetworkSyncAllowed()) return []
   for (const sub of loadIcsSubscriptions()) {
     try {
       ensureCalendar(sub)

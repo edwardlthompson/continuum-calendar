@@ -1,9 +1,12 @@
 import type { CalendarEvent, CalendarListEntry, SyncCursor } from '@continuum/shared'
 import { logicalCalendarId } from '@continuum/shared'
+import { diffEventWrites, eventKey, eventOverlapsWindow, planHydrate } from './eventMirror'
+import { openEventDb, readAllStored, readOverlappingStored, writeStored } from './eventDb'
 
 const EVENTS_KEY = 'continuum.events.v1'
 const CALS_KEY = 'continuum.calendars.v1'
 const CURSOR_KEY = 'continuum.syncCursors.v1'
+const CHANNEL_NAME = 'continuum-events'
 
 function readJson<T>(key: string, fallback: T): T {
   try {
@@ -18,37 +21,106 @@ function writeJson(key: string, value: unknown): void {
   localStorage.setItem(key, JSON.stringify(value))
 }
 
+/*
+ * Events live in an in-memory mirror that is written through to IndexedDB. Reads stay
+ * synchronous; writes only diff against the last persisted state, so the main thread never
+ * re-serialises the whole calendar. If IndexedDB is unavailable, the mirror falls back to the
+ * old localStorage array. Call `hydrateLocalStore()` once before rendering.
+ */
+let mirror: CalendarEvent[] = []
+let persisted = new Map<string, CalendarEvent>()
+let db: IDBDatabase | null = null
+let writeChain: Promise<void> = Promise.resolve()
+let channel: BroadcastChannel | null = null
+
+function reportWriteError(err: unknown): void {
+  console.warn('[continuum] event store write failed', err)
+}
+
+async function reloadFromDb(): Promise<void> {
+  if (!db) return
+  const rows = await readAllStored(db)
+  mirror = rows.map((r) => r.event)
+  persisted = new Map(rows.map((r) => [r.key, r.event]))
+}
+
+function commit(next: CalendarEvent[]): void {
+  const diff = diffEventWrites(persisted, next)
+  if (diff.puts.length === 0 && diff.deletes.length === 0) return
+  if (!db) {
+    writeJson(EVENTS_KEY, next)
+    return
+  }
+  for (const row of diff.puts) persisted.set(row.key, row.event)
+  for (const key of diff.deletes) persisted.delete(key)
+  const database = db
+  writeChain = writeChain
+    .then(() => writeStored(database, diff.puts, diff.deletes))
+    .then(() => channel?.postMessage('changed'))
+    .catch((err) => {
+      reportWriteError(err)
+      // Forget the failed puts so the next save diffs them again.
+      for (const row of diff.puts) persisted.delete(row.key)
+    })
+}
+
 export function loadEvents(): CalendarEvent[] {
-  return readJson(EVENTS_KEY, [])
+  return [...mirror]
 }
 
 export function saveEvents(events: CalendarEvent[]): void {
-  writeJson(EVENTS_KEY, events)
+  mirror = [...events]
+  commit(mirror)
+}
+
+/** Opens IndexedDB, migrates the legacy localStorage array once, and loads the mirror. */
+export async function hydrateLocalStore(): Promise<void> {
+  try {
+    db = await openEventDb()
+    const rows = await readAllStored(db)
+    const legacy = readJson<CalendarEvent[]>(EVENTS_KEY, [])
+    const plan = planHydrate(rows.length, legacy.length)
+    if (plan === 'migrate-legacy') {
+      await writeStored(db, diffEventWrites(new Map(), legacy).puts, [])
+      localStorage.removeItem(EVENTS_KEY)
+      mirror = legacy
+    } else {
+      mirror = rows.map((r) => r.event)
+    }
+    persisted = new Map(mirror.map((e) => [eventKey(e), e]))
+    channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(CHANNEL_NAME)
+    // Other windows (e.g. the tray flyout) write to the same database; reload when they do.
+    if (channel) channel.onmessage = () => {
+      writeChain = writeChain.then(reloadFromDb).catch(reportWriteError)
+    }
+  } catch (err) {
+    console.warn('[continuum] IndexedDB unavailable; using localStorage for events', err)
+    db = null
+    mirror = readJson<CalendarEvent[]>(EVENTS_KEY, [])
+    persisted = new Map()
+  }
+}
+
+/** Events overlapping [minMs, maxMs). Uses the start-date index when IndexedDB is available. */
+export async function readEventsOverlapping(minMs: number, maxMs: number): Promise<CalendarEvent[]> {
+  await writeChain
+  if (!db) return loadEvents().filter((e) => eventOverlapsWindow(e, minMs, maxMs))
+  return (await readOverlappingStored(db, minMs, maxMs)).map((r) => r.event)
 }
 
 export function upsertEvents(incoming: CalendarEvent[], deletedIds: string[] = []): CalendarEvent[] {
-  const map = new Map(loadEvents().map((e) => [`${e.source ?? 'local'}:${e.calendarId}:${e.id}`, e]))
+  const map = new Map(loadEvents().map((e) => [eventKey(e), e]))
   for (const id of deletedIds) {
     for (const key of [...map.keys()]) {
       if (key.endsWith(`:${id}`)) map.delete(key)
     }
   }
   for (const e of incoming) {
-    map.set(`${e.source ?? 'local'}:${e.calendarId}:${e.id}`, e)
+    map.set(eventKey(e), e)
   }
   const next = [...map.values()]
   saveEvents(next)
   return next
-}
-
-function eventOverlapsWindow(e: CalendarEvent, minMs: number, maxMs: number): boolean {
-  const startRaw = e.allDay ? `${e.start.slice(0, 10)}T00:00:00` : e.start
-  const endRaw = e.allDay ? `${e.end.slice(0, 10)}T23:59:59` : e.end
-  const start = Date.parse(startRaw)
-  const end = Date.parse(endRaw)
-  if (!Number.isFinite(start)) return false
-  const endMs = Number.isFinite(end) ? end : start
-  return start < maxMs && endMs > minMs
 }
 
 /**

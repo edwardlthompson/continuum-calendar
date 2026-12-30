@@ -54,6 +54,8 @@ export interface CalendarEvent {
   visibility?: 'default' | 'public' | 'private'
   /** Per-event color hex; empty means calendar default. */
   color?: string
+  /** Free-form labels (quick-add `#tag`). Local events only; Google sync does not map them yet. */
+  tags?: string[]
 }
 
 export interface FreeSlot {

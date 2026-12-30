@@ -181,6 +181,21 @@
             android:parentActivityName=".activities.MainActivity" />
 
         <activity
+            android:name=".continuum.AppLockActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:label="@string/continuum_app_lock_title" />
+
+        <activity
+            android:name=".continuum.AppLockSettingsActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="@string/continuum_app_lock_settings"
+            android:parentActivityName=".activities.SettingsActivity" />
+
+        <activity
             android:name="org.fossify.commons.activities.CustomizationActivity"
             android:configChanges="orientation"
             android:exported="false"

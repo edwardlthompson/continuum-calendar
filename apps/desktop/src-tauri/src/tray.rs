@@ -61,10 +61,11 @@ fn build_tray(app: &AppHandle, icon: Option<Image<'_>>, tip: &str) -> Result<(),
             if let TrayIconEvent::Click {
                 button: MouseButton::Left,
                 button_state: MouseButtonState::Up,
+                position,
                 ..
             } = event
             {
-                crate::window_behavior::show_main(tray.app_handle());
+                crate::flyout::toggle_at(tray.app_handle(), position);
             }
         });
     if let Some(icon) = icon {

@@ -5,6 +5,7 @@ import type {
   ContinuumSettings,
 } from '@continuum/shared'
 import type { GoogleAuthStatus } from '../auth/authSession'
+import type { UndoEntry } from '../services/undoStack'
 import type { HolidayPackId } from '../services/holidayPacks'
 import type { CloseTarget, MinimizeTarget, WindowBehavior } from '../services/windowBehavior'
 
@@ -41,6 +42,8 @@ export type SettingsFormModel = {
   visibleEvents: CalendarEvent[]
   setEvents: (next: CalendarEvent[]) => void
   flash: (msg: string) => void
+  /** Records an undoable change in the app-wide undo stack (Ctrl+Z). */
+  pushUndo?: (entry: UndoEntry) => void
   onToggleNotifications: (on: boolean) => void
   onImportIcs: (file: File) => void
   onOpenCalendarLink: () => void

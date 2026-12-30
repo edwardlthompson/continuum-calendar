@@ -12,16 +12,17 @@ export function LocationMapPreview(props: { location: string }) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'missing'>('idle')
   const [imgFailed, setImgFailed] = useState(false)
   const { openMap, mapChooser } = useMapOpenChooser()
+  const [seenQuery, setSeenQuery] = useState(query)
+  if (seenQuery !== query) {
+    setSeenQuery(query)
+    setPlace(null)
+    setStatus(query ? 'loading' : 'idle')
+    setImgFailed(false)
+  }
 
   useEffect(() => {
-    if (!query) {
-      setPlace(null)
-      setStatus('idle')
-      return
-    }
+    if (!query) return
     let cancelled = false
-    setStatus('loading')
-    setImgFailed(false)
     void geocodeLocation(query).then((hit) => {
       if (cancelled) return
       if (hit) {

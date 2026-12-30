@@ -2,7 +2,7 @@ import type { CalendarEvent } from '@continuum/shared'
 import { useState } from 'react'
 import { loadEvents } from '../data/localStore'
 import { continuumLogger } from '../diagnostics/continuumLogger.ts'
-import { removeEventsLocally } from '../services/duplicateCleanup'
+import { removeEventsLocally, restoreEventsLocally } from '../services/duplicateCleanup'
 import { findImportedBirthdayEvents, planDuplicateCleanup } from '../services/duplicateEvents'
 import {
   clearSelection,
@@ -64,6 +64,18 @@ export function SettingsDuplicates({ form }: { form: SettingsFormModel }) {
       if (form.signedIn) {
         void pushLocalEventsNow().catch((e) => continuumLogger.error('Local events push failed', e))
       }
+      const label = kind === 'duplicates' ? `remove ${rows.length} duplicate copies` : `remove ${rows.length} imported birthdays`
+      form.pushUndo?.({
+        label,
+        undo: () => {
+          form.setEvents(restoreEventsLocally(rows))
+          if (form.signedIn) void pushLocalEventsNow().catch((e) => continuumLogger.error('Local events push failed', e))
+        },
+        redo: () => {
+          form.setEvents(removeEventsLocally(rows))
+          if (form.signedIn) void pushLocalEventsNow().catch((e) => continuumLogger.error('Local events push failed', e))
+        },
+      })
       form.flash(
         kind === 'duplicates'
           ? `Deleted ${rows.length} duplicate ${rows.length === 1 ? 'copy' : 'copies'}`

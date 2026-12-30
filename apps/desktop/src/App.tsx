@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  lazy,
+  Suspense,
+} from 'react'
 import {
   conflictsForEvent,
   crossSourceConflicts,
@@ -27,6 +35,7 @@ import {
 import { RollingWeekView } from './components/RollingWeekView'
 import { shiftDateKey, weekViewAnchorKey } from './components/weekNav'
 import { AgendaView } from './components/AgendaView'
+import { PrintAgendaSheet, type PrintSheetLayout } from './components/PrintAgendaSheet'
 import { EventEditor } from './components/EventEditor'
 import { RecurrenceScopeDialog } from './grid/RecurrenceScopeDialog'
 import { PromptDialog } from './chrome/PromptDialog'
@@ -45,11 +54,12 @@ import {
   type EventSaveResult,
   type GridMoveArg,
 } from './grid/gridMove'
+import { gridMoveUndoEntry } from './grid/gridMoveUndo'
 import { toLocalDateTimeValue } from './utils/dateTimeLocal'
 import { EventDetailCard } from './components/EventDetailCard'
 import { ContinuumSplash } from './components/ContinuumSplash'
 import { AppTitle } from './components/AppTitle'
-import { useTheme } from './theme/ThemeContext'
+import { useTheme } from './theme/useTheme'
 import {
   exchangeCodeForTokens,
   ensureFreshTokens,
@@ -98,7 +108,9 @@ import { getDeviceId, peekStoredTokenScope } from './auth/tokenStore'
 import { copyFreeSlotsToClipboard } from './utils/freeSlots'
 import { importIcsFromUrl, importIcsText, looksLikeIcsFileName } from './services/icsImport'
 import { discoverCalDavCalendars, loadCalDavAccounts, saveCalDavAccounts, type CalDavAccount } from './services/caldav'
-import { syncCalDavEvents } from './services/caldavSync'
+import { pushCalDavAccount, syncCalDavEvents } from './services/caldavSync'
+import { queueCalDavDelete, queueCalDavSave } from './services/caldavEventWrite'
+import { caldavAccountFor, caldavBlockReason } from './services/caldavEditor'
 import { refreshDesktopOverlays } from './services/overlaySync'
 import {
   subscribeIcsUrl,
@@ -115,6 +127,7 @@ import {
   noteLocalEventsChanged,
   pushLocalEventsNow,
   reconcileLocalEventsPeer,
+  clearLocalEventTombstone,
   recordLocalEventTombstone,
   startLocalEventsPollLoop,
   toPeerIso,
@@ -131,10 +144,27 @@ import { AuthReconnectBanner } from './components/AuthReconnectBanner'
 import { CalendarToolbar, type MainView } from './components/CalendarToolbar'
 import { useDesktopHotkeys } from './hooks/useDesktopHotkeys'
 import { hotkeyTitle } from './hooks/desktopHotkeys'
+import { addMonthsKey, stepEventIndex } from './hooks/hotkeyKeymap'
+import { HotkeyCheatSheet } from './components/HotkeyCheatSheet'
+import {
+  applyTemplate,
+  eventMatchesQuery,
+  networkSyncAllowed,
+  parseQuickAdd,
+  templateFromDraft,
+} from '@continuum/shared'
+import { createUndoStack } from './services/undoStack'
+import { setNetworkSyncAllowed } from './services/networkGate'
+import { idleLockDue, loadPinRecord } from './services/appLock'
+import { AppLockScreen } from './components/AppLockScreen'
+import { YearHeatmap } from './components/YearHeatmap'
+import { APP_LOCK_CHANGED_EVENT } from './settings/SettingsAppLock'
 import { mergeHolidayEvents, type HolidayPackId } from './services/holidayPacks'
-import { SettingsPanel } from './settings/SettingsPanel'
 import { renderBadgePng, renderOverlayPng } from './services/dayBadge'
 import { loadLastMainView, saveLastMainView } from './services/lastMainView'
+import { loadSavedFilters, removeFilterView, saveFilterView } from './services/savedFilterStore'
+import { loadStamps, saveStamp } from './services/stampStore'
+import { SAVE_STAMP_COMMAND, stampPaletteCommands } from './chrome/paletteCommands'
 import {
   loadWindowBehavior,
   toNativeArgs,
@@ -160,6 +190,20 @@ function isTauri(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 }
 
+/** Epoch ms for an event start; all-day `YYYY-MM-DD` values are local midnight. */
+function eventStartMs(ev: CalendarEvent): number {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(ev.start)) {
+    const [y, m, d] = ev.start.split('-').map(Number)
+    return new Date(y!, m! - 1, d!).getTime()
+  }
+  return new Date(ev.start).getTime()
+}
+
+// Settings is large and only opens on demand, so it lives in its own chunk.
+const SettingsPanel = lazy(() =>
+  import('./settings/SettingsPanel').then(m => ({ default: m.SettingsPanel })),
+)
+
 export default function App() {
   const { mode, setMode, resolved } = useTheme()
   const [settings, setSettings] = useState<ContinuumSettings>(() => loadLocalSettings())
@@ -178,6 +222,8 @@ export default function App() {
     saveLastMainView(next)
   }, [])
   const [eventQuery, setEventQuery] = useState('')
+  const [savedFilters, setSavedFilters] = useState(() => loadSavedFilters())
+  const [stamps, setStamps] = useState(() => loadStamps())
   const [jumpDate, setJumpDate] = useState(() => localDateKey())
   const [focusSeq, setFocusSeq] = useState(0)
   /** When true, rolling week keeps today as the leftmost column (incl. midnight advance). */
@@ -215,6 +261,19 @@ export default function App() {
   } | null>(null)
   const gridRevertRef = useRef<(() => void) | null>(null)
   const [showSettings, setShowSettings] = useState(false)
+  const [agendaPrinting, setAgendaPrinting] = useState<PrintSheetLayout | null>(null)
+  useEffect(() => {
+    if (!agendaPrinting) return
+    document.body.classList.add('printing-agenda')
+    const finish = () => setAgendaPrinting(null)
+    window.addEventListener('afterprint', finish, { once: true })
+    const timer = window.setTimeout(() => window.print(), 50)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('afterprint', finish)
+      document.body.classList.remove('printing-agenda')
+    }
+  }, [agendaPrinting])
   const [settingsQuery, setSettingsQuery] = useState('')
   const settingsBtnRef = useRef<HTMLButtonElement>(null)
   const closeSettings = useCallback(() => {
@@ -228,6 +287,12 @@ export default function App() {
   useDismiss(menuOpen, closeMenu, menuRef)
   const [chromePrompt, setChromePrompt] = useState<ChromePromptId | null>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const [lockRecord, setLockRecord] = useState(() => loadPinRecord())
+  const [locked, setLocked] = useState(() => Boolean(loadPinRecord()))
+  const lastActivityRef = useRef(Date.now())
+  const lastSteppedStartRef = useRef<number | null>(null)
+  const undoStackRef = useRef(createUndoStack(50))
   const [hideConflictBanner, setHideConflictBanner] = useState(false)
   const [launchPrompt, setLaunchPrompt] = useState<LaunchPrompt | null>(null)
   const installedVersionRef = useRef(APP_VERSION)
@@ -295,11 +360,8 @@ export default function App() {
     return expandRecurringEvents(filtered, from, to)
   }, [events, visibleIds, calendars, settings.showContactBirthdays, settings.useGoogleCalendar, settings.agendaRangeDays])
   const displayEvents = useMemo(() => {
-    const q = eventQuery.trim().toLowerCase()
-    if (!q) return visibleEvents
-    return visibleEvents.filter((e) =>
-      [e.title, e.location, e.description].some((s) => s?.toLowerCase().includes(q)),
-    )
+    if (!eventQuery.trim()) return visibleEvents
+    return visibleEvents.filter((e) => eventMatchesQuery(e, eventQuery))
   }, [visibleEvents, eventQuery])
   const conflicts = useMemo(() => detectConflicts(visibleEvents), [visibleEvents])
   const crossConflicts = useMemo(() => crossSourceConflicts(visibleEvents), [visibleEvents])
@@ -311,11 +373,12 @@ export default function App() {
   const jumpScrollTime = useMemo(() => {
     if (view === 'agenda' || !jumpDate) return undefined
     return earliestConflictTimeOnDate(conflicts, jumpDate)
-  }, [conflicts, jumpDate, focusSeq, view])
+  }, [conflicts, jumpDate, view])
 
+  const conflictKey = conflictDates.join('|')
   useEffect(() => {
     setHideConflictBanner(false)
-  }, [conflictDates.join('|')])
+  }, [conflictKey])
 
   const flash = useCallback((msg: string) => {
     const shown = msg.startsWith('Event saved') ? 'Saved' : msg
@@ -788,6 +851,10 @@ export default function App() {
   const rangeEnd = useMemo(() => addDays(rangeStart, 7), [rangeStart])
 
   async function onSignIn() {
+    if (!networkSyncAllowed(settings)) {
+      flash('Turn off Offline only in Settings → Account to sign in')
+      return
+    }
     if (signInPending) return
     if (!isGoogleConfigured()) {
       flash('Sign-in is not available in this build.')
@@ -994,12 +1061,20 @@ export default function App() {
     draft: CalendarEvent,
     scope?: RecurrenceEditScope,
     occurrenceStart?: string,
+    before?: CalendarEvent,
   ) {
     setGridMoveBusy(true)
     try {
       const result = await onSaveEvent(draft, scope, occurrenceStart)
       if (result === 'failed') clearGridRevert(true)
-      else if (result === 'saved') clearGridRevert(false)
+      else if (result === 'saved') {
+        clearGridRevert(false)
+        // Only single (non-series) moves are undoable: restoring one occurrence of a series is ambiguous.
+        // Drag-move and edge-resize share this path; gridMoveUndoEntry labels which one it was.
+        if (before && !isSeriesEvent(before)) {
+          undoStackRef.current.push(gridMoveUndoEntry(before, draft, (e) => onSaveEvent(e)))
+        }
+      }
     } catch (e) {
       continuumLogger.error('Grid move save failed', e)
       clearGridRevert(true)
@@ -1030,11 +1105,46 @@ export default function App() {
       })
       return
     }
-    void persistGridDraft(draft)
+    void persistGridDraft(draft, undefined, undefined, event)
+  }
+
+  /** Upload queued CalDAV writes; on a server conflict, re-pull so the server copy shows. */
+  function flushCalDavWrites(account: CalDavAccount, savedMessage: string) {
+    void pushCalDavAccount(account)
+      .then(async (r) => {
+        if (r.error) return flash(`${savedMessage} · CalDAV upload pending (${r.error})`)
+        if (r.conflicts.length) {
+          setEvents(await syncCalDavEvents(account))
+          return flash('CalDAV: the server copy changed, so your edit was not applied')
+        }
+        flash(`${savedMessage} · synced to CalDAV`)
+      })
+      .catch((e) => {
+        continuumLogger.error('CalDAV push failed', e)
+        flash(e instanceof Error ? e.message : 'CalDAV upload failed')
+      })
   }
 
   async function commitSaveEvent(draft: Omit<CalendarEvent, 'id'> & { id?: string }) {
     const cal = calendars.find((c) => c.id === draft.calendarId)
+    const caldavAccount = caldavAccountFor(draft.calendarId)
+    if (caldavAccount) {
+      const existing = draft.id ? events.find((e) => e.id === draft.id) : undefined
+      const blocked = caldavBlockReason(draft, existing)
+      if (blocked) return flash(blocked)
+      const ev = {
+        ...draft,
+        id: draft.id ?? crypto.randomUUID(),
+        source: 'caldav',
+        readOnly: false,
+        updated: new Date().toISOString(),
+      } as CalendarEvent
+      if (!queueCalDavSave(caldavAccount.id, ev)) return flash('Sync this CalDAV calendar once before editing it')
+      setEvents(upsertEvents([ev]))
+      closeEventPanel()
+      flushCalDavWrites(caldavAccount, 'Event saved')
+      return
+    }
     const writeGoogle =
       settings.useGoogleCalendar &&
       signedIn &&
@@ -1143,6 +1253,20 @@ export default function App() {
       setDeletePrompt(null)
       return
     }
+    const caldavAccount = caldavAccountFor(calendarId)
+    if (caldavAccount) {
+      const blocked = caldavBlockReason(ev, events.find((e) => e.id === id))
+      if (blocked) {
+        setDeletePrompt(null)
+        return flash(blocked)
+      }
+      queueCalDavDelete(caldavAccount.id, id)
+      setEvents(deleteLocalEvent(calendarId, id))
+      closeEventPanel()
+      setDeletePrompt(null)
+      flushCalDavWrites(caldavAccount, 'Event deleted')
+      return
+    }
     const source = ev.source ?? events.find((e) => e.id === id)?.source
     const cal = calendars.find((c) => c.id === calendarId)
     const isGoogle =
@@ -1152,6 +1276,7 @@ export default function App() {
     const wasLocal = source === 'local' || source === 'ics_import' || cal?.source === 'local'
 
     // Optimistic: remove locally and return to agenda immediately (Tauri has no reliable window.confirm).
+    const removed = events.find((e) => e.id === id)
     const next = deleteLocalEvent(calendarId, id, source)
     setEvents(next)
     closeEventPanel()
@@ -1160,6 +1285,22 @@ export default function App() {
       recordLocalEventTombstone(calendarId, id)
       if (signedIn) {
         void pushLocalEventsNow().catch((e) => continuumLogger.error('Local events push failed', e))
+      }
+      if (removed) {
+        const label = `delete "${removed.title || 'event'}"`
+        undoStackRef.current.push({
+          label,
+          undo: () => {
+            setEvents(upsertEvents([removed]))
+            clearLocalEventTombstone(calendarId, id)
+            if (signedIn) void pushLocalEventsNow().catch((e) => continuumLogger.error('Local events push failed', e))
+          },
+          redo: () => {
+            setEvents(deleteLocalEvent(calendarId, id, source))
+            recordLocalEventTombstone(calendarId, id)
+            if (signedIn) void pushLocalEventsNow().catch((e) => continuumLogger.error('Local events push failed', e))
+          },
+        })
       }
     }
     flash('Event deleted')
@@ -1234,6 +1375,69 @@ export default function App() {
       source: partial.source ?? defaults.source,
       reminders: partial.reminders ?? [{ minutes: settings.defaultReminderMinutes, method: 'popup' }],
     })
+  }
+
+  async function runUndo() {
+    const entry = await undoStackRef.current.undo().catch((e) => {
+      continuumLogger.error('Undo failed', e)
+      return null
+    })
+    flash(entry ? `Undone: ${entry.label}` : 'Nothing to undo')
+  }
+
+  async function runRedo() {
+    const entry = await undoStackRef.current.redo().catch((e) => {
+      continuumLogger.error('Redo failed', e)
+      return null
+    })
+    flash(entry ? `Redone: ${entry.label}` : 'Nothing to redo')
+  }
+
+  /** Parses a natural-language line into an editable draft; the user still reviews before saving. */
+  function openQuickAdd(text: string) {
+    const parsed = parseQuickAdd(text)
+    const day = parsed.date ?? localDateKey()
+    const allDay = !parsed.startTime
+    openNewEvent({
+      title: parsed.title || text,
+      location: parsed.location,
+      tags: parsed.tags.length ? parsed.tags : undefined,
+      allDay,
+      start: allDay ? day : `${day}T${parsed.startTime}`,
+      end: allDay ? day : `${day}T${parsed.endTime}`,
+    })
+  }
+
+  /** Opens a new-event draft from a saved stamp, on today at the next whole hour. */
+  function openStamp(stampId: string) {
+    const stamp = stamps.find((s) => s.id === stampId)
+    if (!stamp) {
+      flash('That stamp no longer exists')
+      return
+    }
+    const next = new Date(Date.now() + 60 * 60 * 1000)
+    const startTime = `${String(next.getHours()).padStart(2, '0')}:00`
+    const draft = applyTemplate(stamp, localDateKey(), startTime)
+    openNewEvent({ ...draft, allDay: false })
+  }
+
+  /** Saves the event currently in the editor as a reusable stamp (timed drafts only). */
+  function saveCurrentAsStamp() {
+    const stamp = editing
+      ? templateFromDraft({
+          title: editing.title ?? '',
+          start: editing.start ?? '',
+          end: editing.end ?? '',
+          location: editing.location,
+          tags: editing.tags,
+        })
+      : null
+    if (!stamp) {
+      flash('Stamps need a title and a timed start/end')
+      return
+    }
+    setStamps((list) => saveStamp(list, stamp))
+    flash(`Saved stamp “${stamp.name}”`)
   }
 
   async function openEventView(ev: CalendarEvent) {
@@ -1344,14 +1548,73 @@ export default function App() {
     })
   }
 
+  // App lock: re-read the PIN record when Settings changes it, track activity, and lock when idle.
+  useEffect(() => {
+    const onChange = () => {
+      const next = loadPinRecord()
+      setLockRecord(next)
+      if (!next) setLocked(false)
+    }
+    window.addEventListener(APP_LOCK_CHANGED_EVENT, onChange)
+    return () => window.removeEventListener(APP_LOCK_CHANGED_EVENT, onChange)
+  }, [])
+  useEffect(() => {
+    const touch = () => {
+      lastActivityRef.current = Date.now()
+    }
+    const events = ['pointerdown', 'keydown', 'wheel'] as const
+    events.forEach(name => window.addEventListener(name, touch, { passive: true }))
+    return () => events.forEach(name => window.removeEventListener(name, touch))
+  }, [])
+  useEffect(() => {
+    if (!lockRecord || locked) return
+    const t = window.setInterval(() => {
+      if (idleLockDue(lastActivityRef.current, Date.now(), lockRecord.idleMinutes)) setLocked(true)
+    }, 15_000)
+    return () => window.clearInterval(t)
+  }, [lockRecord, locked])
+
+  // Offline-only mode gates every network service; the effect keeps that switch in step with settings.
+  useEffect(() => {
+    setNetworkSyncAllowed(networkSyncAllowed({ offlineOnly: settings.offlineOnly }))
+  }, [settings.offlineOnly])
+
+  // Period step: week/agenda move 7 days, month moves one month, year moves one year.
+  function stepPeriod(dir: 1 | -1) {
+    if (view === 'month') jumpCalendarTo(addMonthsKey(jumpDate, dir))
+    else if (view === 'year') jumpCalendarTo(addMonthsKey(jumpDate, 12 * dir))
+    else shiftWeekDays(7 * dir)
+  }
+
+  // j/k: open the next/previous event by start time, starting from the last one stepped to.
+  function stepEvent(dir: 1 | -1) {
+    const sorted = [...visibleEvents].sort((a, b) => eventStartMs(a) - eventStartMs(b))
+    const starts = sorted.map(eventStartMs)
+    const anchor = lastSteppedStartRef.current ?? new Date(`${jumpDate}T00:00:00`).getTime()
+    const idx = stepEventIndex(starts, anchor, dir)
+    if (idx < 0) {
+      flash(dir > 0 ? 'No later event' : 'No earlier event')
+      return
+    }
+    const ev = sorted[idx]!
+    lastSteppedStartRef.current = starts[idx]!
+    jumpCalendarTo(ev.start.slice(0, 10))
+    void openEventView(ev)
+  }
+
   useDesktopHotkeys({
-    enabled: !editing && !chromePrompt && !showSettings && !paletteOpen,
-    onNew: () => openNewEvent(),
+    enabled: !editing && !chromePrompt && !showSettings && !paletteOpen && !helpOpen && !locked,
+    onCreate: () => openNewEvent(),
     onToday: goToday,
     onView: setView,
     onSearch: () => searchRef.current?.focus(),
     onJump: () => setChromePrompt('jump'),
     onPalette: () => setPaletteOpen(true),
+    onStepPeriod: stepPeriod,
+    onStepEvent: stepEvent,
+    onHelp: () => setHelpOpen(true),
+    onUndo: () => void runUndo(),
+    onRedo: () => void runRedo(),
   })
 
   // Rolling week: at local midnight (and on wake), keep today as the leftmost column.
@@ -1456,9 +1719,14 @@ export default function App() {
     }
   }, [visibleEvents])
 
+  const openNewEventRef = useRef<() => void>(() => {})
+  // Runs after every commit so the tray listener always calls the latest openNewEvent.
+  useEffect(() => {
+    openNewEventRef.current = openNewEvent
+  })
   useEffect(() => {
     let stop: (() => void) | undefined
-    void listen('tray-new-event', () => openNewEvent())
+    void listen('tray-new-event', () => openNewEventRef.current())
       .then((fn) => {
         stop = fn
       })
@@ -1474,16 +1742,39 @@ export default function App() {
       {paletteOpen ? (
         <CommandPalette
           onClose={() => setPaletteOpen(false)}
+          onQuickAdd={(text) => {
+            setPaletteOpen(false)
+            openQuickAdd(text)
+          }}
+          commands={[
+            ...stampPaletteCommands(stamps),
+            ...(editing ? [SAVE_STAMP_COMMAND] : []),
+          ]}
           onRun={(id) => {
             setPaletteOpen(false)
-            if (id === 'agenda') setView('agenda')
+            if (id.startsWith('stamp:')) openStamp(id.slice('stamp:'.length))
+            else if (id === 'save-stamp') saveCurrentAsStamp()
+            else if (id === 'agenda') setView('agenda')
             else if (id === 'week') setView('rolling')
             else if (id === 'month') setView('month')
             else if (id === 'year') setView('year')
             else if (id === 'today') goToday()
             else if (id === 'settings') setShowSettings(true)
+            else if (id === 'print') window.setTimeout(() => window.print(), 50)
+            else if (id === 'print-agenda') setAgendaPrinting('agenda')
+            else if (id === 'print-week') setAgendaPrinting('week')
             else openNewEvent()
           }}
+        />
+      ) : null}
+      {agendaPrinting ? (
+        <PrintAgendaSheet
+          layout={agendaPrinting}
+          events={displayEvents}
+          rangeDays={settings.agendaRangeDays}
+          showEmptyDays={settings.showEmptyDaysInAgenda}
+          redactTitles={settings.redactTitlesInScreenshots}
+          use24HourFormat={settings.use24HourFormat}
         />
       ) : null}
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -1634,6 +1925,9 @@ export default function App() {
         jumpDate={jumpDate}
         onJumpDate={jumpCalendarTo}
         onToday={goToday}
+        savedFilters={savedFilters}
+        onSaveFilter={(q) => setSavedFilters((list) => saveFilterView(list, q))}
+        onRemoveFilter={(id) => setSavedFilters((list) => removeFilterView(list, id))}
         searchRef={searchRef}
         firstDayOfWeek={settings.firstDayOfWeek}
         weekHourDisplay={settings.weekHourDisplay}
@@ -1718,6 +2012,10 @@ export default function App() {
                 }}
               />
             ) : (
+              <>
+              {view === 'year' ? (
+                <YearHeatmap events={displayEvents} year={Number(jumpDate.slice(0, 4))} onPickDay={(dateKey) => jumpCalendarTo(dateKey)} />
+              ) : null}
               <RollingWeekView
                 events={displayEvents}
                 calendarView={
@@ -1734,9 +2032,13 @@ export default function App() {
                 weeklyViewDays={settings.weeklyViewDays}
                 workingHours={settings.workingHours}
                 weekHourDisplay={settings.weekHourDisplay}
+                extraTimeZones={settings.extraTimeZones}
                 moveBusy={gridMoveBusy || Boolean(gridScopePrompt)}
                 conflictIds={new Set(conflicts.flatMap((c) => [eventOccurrenceKey(c.a), eventOccurrenceKey(c.b)]))}
                 onShiftDays={shiftWeekDays}
+                onTaskDrop={(task, start, end) =>
+                  openNewEvent({ title: task.title, start: toLocalDateTimeValue(start), end: toLocalDateTimeValue(end) })
+                }
                 onSelectEvent={(ev) => {
                   void openEventView(ev)
                 }}
@@ -1748,6 +2050,7 @@ export default function App() {
                 }
                 onMoveEvent={onGridMove}
               />
+              </>
             )}
               </div>
               {editing ? (
@@ -1781,6 +2084,16 @@ export default function App() {
           </main>
         </div>
 
+        {locked && lockRecord ? (
+          <AppLockScreen
+            record={lockRecord}
+            onUnlock={() => {
+              lastActivityRef.current = Date.now()
+              setLocked(false)
+            }}
+          />
+        ) : null}
+        {helpOpen ? <HotkeyCheatSheet onClose={() => setHelpOpen(false)} /> : null}
         {showSettings ? (
           <div
             className="absolute inset-0 z-40 flex justify-end bg-black/40 p-4"
@@ -1790,6 +2103,7 @@ export default function App() {
               if (e.key === 'Escape') closeSettings()
             }}
           >
+            <Suspense fallback={null}>
             <SettingsPanel
               onClose={closeSettings}
               form={{
@@ -1829,6 +2143,7 @@ export default function App() {
               },
               visibleEvents,
               setEvents,
+              pushUndo: (entry) => undoStackRef.current.push(entry),
               flash,
               onToggleNotifications,
               onImportIcs,
@@ -1837,6 +2152,7 @@ export default function App() {
               onAddCalDav: () => void onAddCalDav(),
             }}
             />
+            </Suspense>
           </div>
         ) : null}
       </div>
