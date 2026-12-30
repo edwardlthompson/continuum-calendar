@@ -7,11 +7,11 @@ import {
   type TemplateInput,
 } from '@continuum/shared'
 
-export const STAMPS_KEY = 'continuum.stamps.v1'
+export const STAMPS_STORAGE = 'continuum.stamps.v1'
 
 export function loadStamps(): EventTemplate[] {
   try {
-    return parseTemplates(localStorage.getItem(STAMPS_KEY))
+    return parseTemplates(localStorage.getItem(STAMPS_STORAGE))
   } catch {
     return []
   }
@@ -19,7 +19,7 @@ export function loadStamps(): EventTemplate[] {
 
 function persist(list: EventTemplate[]): EventTemplate[] {
   try {
-    localStorage.setItem(STAMPS_KEY, serializeTemplates(list))
+    localStorage.setItem(STAMPS_STORAGE, serializeTemplates(list))
   } catch {
     // Storage full or disabled: keep the in-memory list for this session.
   }

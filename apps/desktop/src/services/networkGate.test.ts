@@ -6,7 +6,7 @@ describe('networkGate', () => {
   it('blocks requests while offline and allows them again when switched back on', () => {
     setNetworkSyncAllowed(false)
     assert.equal(isNetworkSyncAllowed(), false)
-    assert.throws(() => assertNetworkSyncAllowed(), new RegExp(OFFLINE_MODE_MESSAGE.replace(/[.]/g, '\\.')))
+    assert.throws(() => assertNetworkSyncAllowed(), { message: OFFLINE_MODE_MESSAGE })
     setNetworkSyncAllowed(true)
     assert.doesNotThrow(() => assertNetworkSyncAllowed())
   })
