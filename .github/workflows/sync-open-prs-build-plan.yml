@@ -51,9 +51,25 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add BUILD_PLAN.md
           git commit -m "chore(build-plan): sync open Dependabot and release PRs"
-          if git push origin "HEAD:$DEFAULT_BRANCH"; then
+          push_out=""
+          if push_out=$(git push origin "HEAD:$DEFAULT_BRANCH" 2>&1); then
+            echo "$push_out"
+            exit 0
+          fi
+          echo "$push_out"
+          if echo "$push_out" | grep -qiE "GH006|protected branch"; then
+            echo "::notice::Protected branch $DEFAULT_BRANCH rejects direct bot pushes (GH006); run 'bash scripts/sync-open-prs-build-plan.sh --apply' locally or via a PR."
             exit 0
           fi
           echo "Push rejected; retry once after pull --rebase"
           git pull --rebase origin "$DEFAULT_BRANCH"
-          git push origin "HEAD:$DEFAULT_BRANCH"
+          if push_out=$(git push origin "HEAD:$DEFAULT_BRANCH" 2>&1); then
+            echo "$push_out"
+            exit 0
+          fi
+          echo "$push_out"
+          if echo "$push_out" | grep -qiE "GH006|protected branch"; then
+            echo "::notice::Protected branch $DEFAULT_BRANCH rejects direct bot pushes (GH006); run 'bash scripts/sync-open-prs-build-plan.sh --apply' locally or via a PR."
+            exit 0
+          fi
+          exit 1
