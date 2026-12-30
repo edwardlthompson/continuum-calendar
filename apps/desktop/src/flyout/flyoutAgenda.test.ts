@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import type { CalendarEvent } from '@continuum/shared'
-import { agendaRows, nextHour, quickAddEvent, todayRange } from './flyoutAgenda.ts'
+import { agendaRows, dayKeyFromDate, dayRange, nextHour, quickAddEvent, quickAddEventForDay, todayRange } from './flyoutAgenda.ts'
 
 const ev = (id: string, patch: Partial<CalendarEvent>): CalendarEvent => ({
   id,
@@ -60,5 +60,25 @@ describe('quickAddEvent', () => {
 
   it('rolls over midnight cleanly', () => {
     assert.equal(nextHour(new Date(2026, 11, 29, 23, 59)).getDate(), 30)
+  })
+})
+
+describe('dayRange and quickAddEventForDay', () => {
+  it('computes local midnight bounds for an explicit day key', () => {
+    const { minMs, maxMs } = dayRange('2027-01-15')
+    assert.equal(minMs, new Date(2027, 0, 15, 0, 0).getTime())
+    assert.equal(maxMs, new Date(2027, 0, 16, 0, 0).getTime())
+  })
+
+  it('uses 09:00-10:00 when quick-adding onto a non-today selected day', () => {
+    const now = new Date(2026, 11, 29, 14, 20)
+    assert.equal(dayKeyFromDate(now), '2026-12-29')
+    const other = quickAddEventForDay('Review', '2027-01-03', now, 'q3')
+    assert.ok(other)
+    assert.equal(other.start, '2027-01-03T09:00')
+    assert.equal(other.end, '2027-01-03T10:00')
+    const same = quickAddEventForDay('Review', '2026-12-29', now, 'q4')
+    assert.ok(same)
+    assert.equal(same.start, '2026-12-29T15:00')
   })
 })

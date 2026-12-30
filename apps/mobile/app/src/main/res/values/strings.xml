@@ -433,4 +433,17 @@
     <string name="continuum_app_lock_pin_mismatch">New PINs do not match</string>
     <string name="continuum_app_lock_saved">App lock saved</string>
     <string name="continuum_app_lock_turned_off">App lock is off</string>
+    <!-- Duplicate scanner (Continuum) -->
+    <string name="continuum_duplicate_scanner">Duplicate event scanner</string>
+    <string name="continuum_duplicate_scanner_summary">Review and remove duplicate event copies</string>
+    <string name="continuum_duplicate_scanner_intro">Scan local events to find duplicate copies. Nothing is deleted until you select rows and confirm.</string>
+    <string name="continuum_duplicate_scan_button">Scan for duplicates</string>
+    <string name="continuum_duplicate_scanning">Scanning…</string>
+    <string name="continuum_duplicate_none">No duplicate events found.</string>
+    <string name="continuum_duplicate_found">%1$d duplicate copies across %2$d events. Select which copies to delete:</string>
+    <string name="continuum_duplicate_select_all">Select all</string>
+    <string name="continuum_duplicate_clear">Clear</string>
+    <string name="continuum_duplicate_delete_selected">Delete %1$d selected</string>
+    <string name="continuum_duplicate_confirm_delete">Delete %1$d selected duplicate copies? Authoritative copies are kept.</string>
+    <string name="continuum_duplicate_untitled">(No title)</string>
 </resources>

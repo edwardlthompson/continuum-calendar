@@ -9,12 +9,13 @@ export function caldavAccountFor(calendarId: string | undefined): CalDavAccount 
 }
 
 /**
- * Recurring CalDAV series are not written yet: the object body would lose its RRULE, and the series
- * scope prompts only exist for local events. Single events are fully supported.
+ * Master recurring CalDAV events serialize RRULE + VALARM on PUT, so full-series edits are allowed.
+ * Only detached single-instance overrides (`recurringEventId`) remain blocked until RECURRENCE-ID
+ * override support is added.
  */
 export function caldavBlockReason(ev: Partial<CalendarEvent>, existing?: CalendarEvent): string | undefined {
-  const recurring = Boolean(
-    ev.recurrence?.length || ev.recurringEventId || existing?.recurrence?.length || existing?.recurringEventId,
-  )
-  return recurring ? 'Recurring CalDAV events are read-only for now' : undefined
+  const detachedInstance = Boolean(ev.recurringEventId || existing?.recurringEventId)
+  return detachedInstance
+    ? 'Single-instance edits to a recurring CalDAV series are not supported yet; edit the master event instead'
+    : undefined
 }

@@ -28,6 +28,25 @@ export function estimateSectionHeight(rowCount: number, rowPx: number): number {
   return SECTION_HEADER_PX + rows * rowPx + SECTION_GAP_PX
 }
 
+/**
+ * Resolve per-section heights using DOM-measured values (including section gap) when available,
+ * falling back to `estimateSectionHeight` for sections that have not yet mounted.
+ */
+export function resolveSectionHeights(
+  dates: readonly string[],
+  rowCounts: readonly number[],
+  rowPx: number,
+  measured: Readonly<Record<string, number>>,
+): number[] {
+  return dates.map((date, idx) => {
+    const exact = measured[date]
+    if (typeof exact === 'number' && Number.isFinite(exact) && exact > 0) {
+      return Math.round(exact) + SECTION_GAP_PX
+    }
+    return estimateSectionHeight(rowCounts[idx] ?? 0, rowPx)
+  })
+}
+
 /** Offset (px) of the top of section `index` within the full list. */
 export function sectionOffset(heights: readonly number[], index: number): number {
   let sum = 0

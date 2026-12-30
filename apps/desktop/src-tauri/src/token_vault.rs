@@ -1,8 +1,11 @@
-//! Google OAuth token file in the app config dir.
+//! Google OAuth token storage with OS-native credential protection:
 //!
-//! - Windows: the JSON is sealed with DPAPI (`CryptProtectData`, current-user scope) and stored
-//!   as `dpapi1:<base64>`. Plaintext files from older builds are migrated on first load.
-//! - Other platforms: plaintext JSON with mode 0600 on Unix (keychain support pending; see BUILD_PLAN).
+//! - Windows: DPAPI (`CryptProtectData`, current-user scope) stored as `dpapi1:<base64>`.
+//! - macOS: login Keychain via `/usr/bin/security -i` (stdin, never argv), with `keychain1:macos`
+//!   marker on disk and automatic `0600` file fallback when no keychain session is available.
+//! - Linux: Freedesktop Secret Service via `secret-tool` (stdin, never argv), with
+//!   `keychain1:linux` marker on disk and automatic `0600` file fallback when headless.
+//! - Plaintext files from older builds are migrated automatically on first load.
 
 use std::fs;
 use std::io::{ErrorKind, Write};
@@ -16,6 +19,7 @@ const MAX_BYTES: usize = 16_384;
 /// Stored size cap: sealed blobs carry DPAPI overhead plus base64 expansion.
 const MAX_STORED_BYTES: usize = MAX_BYTES * 2 + 1024;
 const SEALED_PREFIX: &str = "dpapi1:";
+const KEYCHAIN_PREFIX: &str = "keychain1:";
 
 fn vault_path(app: &AppHandle) -> Result<PathBuf, String> {
     let dir = app
@@ -42,6 +46,10 @@ fn lock_owner_rw(path: &Path) -> Result<(), String> {
 
 fn is_sealed(stored: &str) -> bool {
     stored.starts_with(SEALED_PREFIX)
+}
+
+fn is_keychain_marker(stored: &str) -> bool {
+    stored.starts_with(KEYCHAIN_PREFIX)
 }
 
 fn encode_sealed(blob: &[u8]) -> String {
@@ -95,6 +103,7 @@ pub fn save_google_tokens(app: AppHandle, json: Option<String>) -> Result<(), St
     let path = vault_path(&app)?;
     match json {
         None => {
+            platform::keychain_delete();
             if let Err(e) = fs::remove_file(&path) {
                 if e.kind() != ErrorKind::NotFound {
                     return Err(format!("clear tokens: {e}"));
@@ -108,6 +117,9 @@ pub fn save_google_tokens(app: AppHandle, json: Option<String>) -> Result<(), St
             }
             serde_json::from_str::<serde_json::Value>(&body)
                 .map_err(|_| "token blob is not JSON".to_string())?;
+            if let Some(marker) = platform::keychain_store(&body) {
+                return write_atomic(&path, &marker);
+            }
             let stored = seal_for_disk(&body)?;
             write_atomic(&path, &stored)
         }
@@ -122,6 +134,15 @@ pub fn load_google_tokens(app: AppHandle) -> Result<Option<String>, String> {
         Err(e) if e.kind() == ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(format!("read tokens: {e}")),
     };
+    if is_keychain_marker(raw.trim()) {
+        let Some(json) = platform::keychain_load()? else {
+            return Ok(None);
+        };
+        if json.len() > MAX_BYTES {
+            return Err("token blob too large".into());
+        }
+        return Ok(Some(json));
+    }
     if raw.len() > MAX_STORED_BYTES {
         return Err("token blob too large".into());
     }
@@ -129,7 +150,9 @@ pub fn load_google_tokens(app: AppHandle) -> Result<Option<String>, String> {
     if json.len() > MAX_BYTES {
         return Err("token blob too large".into());
     }
-    if needs_migration {
+    if let Some(marker) = platform::keychain_store(&json) {
+        write_atomic(&path, &marker)?;
+    } else if needs_migration {
         write_atomic(&path, &seal_for_disk(&json)?)?;
     }
     Ok(Some(json))
@@ -234,16 +257,120 @@ mod platform {
         }
         Ok(take_blob(output))
     }
+
+    pub fn keychain_store(_json: &str) -> Option<String> {
+        None
+    }
+    pub fn keychain_load() -> Result<Option<String>, String> {
+        Ok(None)
+    }
+    pub fn keychain_delete() {}
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 mod platform {
+    use base64::{engine::general_purpose::STANDARD, Engine as _};
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
+    const SERVICE: &str = "org.continuumcalendar.app";
+    const ACCOUNT: &str = "google-tokens";
+
     pub fn protect(plain: &[u8]) -> Result<Vec<u8>, String> {
         Ok(plain.to_vec())
     }
-
     pub fn unprotect(sealed: &[u8]) -> Result<Vec<u8>, String> {
         Ok(sealed.to_vec())
+    }
+
+    pub fn keychain_store(json: &str) -> Option<String> {
+        let encoded = STANDARD.encode(json.as_bytes());
+        let mut child = Command::new("/usr/bin/security")
+            .arg("-i")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .ok()?;
+        let cmd = format!("add-generic-password -U -s {SERVICE} -a {ACCOUNT} -w {encoded}\n");
+        child.stdin.as_mut()?.write_all(cmd.as_bytes()).ok()?;
+        child.wait().ok().filter(|s| s.success()).map(|_| "keychain1:macos".to_string())
+    }
+
+    pub fn keychain_load() -> Result<Option<String>, String> {
+        let out = Command::new("/usr/bin/security")
+            .args(["find-generic-password", "-s", SERVICE, "-a", ACCOUNT, "-w"])
+            .output()
+            .map_err(|e| format!("macOS keychain lookup failed: {e}"))?;
+        if !out.status.success() {
+            return Ok(None);
+        }
+        let encoded = String::from_utf8_lossy(&out.stdout).trim().to_string();
+        let bytes = STANDARD.decode(encoded).map_err(|_| "keychain payload is corrupt".to_string())?;
+        String::from_utf8(bytes).map(Some).map_err(|_| "keychain payload is not UTF-8".to_string())
+    }
+
+    pub fn keychain_delete() {
+        let _ = Command::new("/usr/bin/security")
+            .args(["delete-generic-password", "-s", SERVICE, "-a", ACCOUNT])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+}
+
+#[cfg(all(not(windows), not(target_os = "macos")))]
+mod platform {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
+    const SERVICE: &str = "org.continuumcalendar.app";
+    const ACCOUNT: &str = "google-tokens";
+
+    pub fn protect(plain: &[u8]) -> Result<Vec<u8>, String> {
+        Ok(plain.to_vec())
+    }
+    pub fn unprotect(sealed: &[u8]) -> Result<Vec<u8>, String> {
+        Ok(sealed.to_vec())
+    }
+
+    pub fn keychain_store(json: &str) -> Option<String> {
+        let mut child = Command::new("secret-tool")
+            .args([
+                "store",
+                "--label=Continuum Calendar Google OAuth",
+                "service",
+                SERVICE,
+                "account",
+                ACCOUNT,
+            ])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .ok()?;
+        child.stdin.as_mut()?.write_all(json.as_bytes()).ok()?;
+        child.wait().ok().filter(|s| s.success()).map(|_| "keychain1:linux".to_string())
+    }
+
+    pub fn keychain_load() -> Result<Option<String>, String> {
+        let out = Command::new("secret-tool")
+            .args(["lookup", "service", SERVICE, "account", ACCOUNT])
+            .output()
+            .map_err(|e| format!("secret-tool lookup failed: {e}"))?;
+        if !out.status.success() {
+            return Ok(None);
+        }
+        let text = String::from_utf8(out.stdout).map_err(|_| "keychain payload is not UTF-8".to_string())?;
+        if text.is_empty() { Ok(None) } else { Ok(Some(text)) }
+    }
+
+    pub fn keychain_delete() {
+        let _ = Command::new("secret-tool")
+            .args(["clear", "service", SERVICE, "account", ACCOUNT])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
     }
 }
 
@@ -279,6 +406,14 @@ mod tests {
         let (opened, needs_migration) = open_from_disk(&stored).unwrap();
         assert_eq!(opened, json);
         assert!(!needs_migration);
+    }
+
+    #[test]
+    fn keychain_markers_are_detected() {
+        assert!(is_keychain_marker("keychain1:macos"));
+        assert!(is_keychain_marker("keychain1:linux"));
+        assert!(!is_keychain_marker("dpapi1:abc"));
+        assert!(!is_keychain_marker(r#"{"access_token":"x"}"#));
     }
 
     #[cfg(windows)]

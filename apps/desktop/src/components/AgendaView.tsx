@@ -18,10 +18,11 @@ import { EventRow, OpenDayButton } from './AgendaRows'
 import { nextExtraDays, shouldExtendAgenda } from '../agenda/agendaWindow'
 import {
   computeAgendaVirtualRange,
-  estimateSectionHeight,
+  resolveSectionHeights,
   sectionIndexForDate,
   sectionOffset,
 } from '../agenda/agendaVirtual'
+import { useMeasuredHeights } from '../agenda/useMeasuredHeights'
 
 interface AgendaViewProps {
   events: CalendarEvent[]
@@ -92,9 +93,10 @@ export function AgendaView({
 
   // Only sections near the viewport are mounted; the rest are spacer padding.
   const rowPx = density === 'compact' ? 44 : 52
+  const { measured, bindSection } = useMeasuredHeights()
   const heights = useMemo(
-    () => visibleSections.map((s) => estimateSectionHeight(s.events.length, rowPx)),
-    [visibleSections, rowPx],
+    () => resolveSectionHeights(visibleSections.map((s) => s.date), visibleSections.map((s) => s.events.length), rowPx, measured),
+    [visibleSections, rowPx, measured],
   )
   const [scrollTop, setScrollTop] = useState(0)
   const [viewportPx, setViewportPx] = useState(800)
@@ -265,12 +267,8 @@ export function AgendaView({
           }
 
           return (
-            <li id={`agenda-${section.date}`} key={section.date} className={jumpTarget ? 'rounded-lg ring-2 ring-[var(--cc-brand-now)]' : undefined}>
-              <h3
-                className={`mb-1 text-sm font-semibold ${
-                  isToday ? 'text-[var(--cc-accent)]' : 'text-[var(--cc-text)]'
-                }`}
-              >
+            <li id={`agenda-${section.date}`} key={section.date} data-agenda-date={section.date} ref={bindSection(section.date)} className={jumpTarget ? 'rounded-lg ring-2 ring-[var(--cc-brand-now)]' : undefined}>
+              <h3 className={`mb-1 text-sm font-semibold ${isToday ? 'text-[var(--cc-accent)]' : 'text-[var(--cc-text)]'}`}>
                 {header}
               </h3>
               {body}

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
 import type { FetchLike } from './caldavClient.ts'
 import { enqueueCalDavOp, flushCalDavWrites, loadCalDavWriteQueue, saveCalDavWriteQueue, type CalDavWriteOp } from './caldavWriteQueue.ts'
+import { buildKeepLocalOp, dismissCalDavConflict, loadCalDavConflicts } from './caldavConflicts.ts'
 import { eventToCalDavIcs, findCalDavMember, queueCalDavDelete, queueCalDavSave } from './caldavEventWrite.ts'
 import { saveCalDavSyncState } from './caldavState.ts'
 import { buildIcsEvents } from './icsParse.ts'
@@ -160,4 +161,44 @@ test('enqueueCalDavOp is pure: the input queue is not mutated', () => {
   const base = [put('a', '"v1"')]
   enqueueCalDavOp(base, put('a', undefined))
   assert.equal(base[0].etag, '"v1"')
+})
+
+test('eventToCalDavIcs preserves RRULE and VALARM reminders on recurring series', () => {
+  const body = eventToCalDavIcs({
+    id: 'series-1@dav.example',
+    calendarId: 'caldav-acct',
+    title: 'Weekly sync',
+    start: '2027-01-05T09:00:00.000Z',
+    end: '2027-01-05T09:30:00.000Z',
+    recurrence: ['FREQ=WEEKLY;BYDAY=TU'],
+    reminders: [{ method: 'popup', minutes: 15 }],
+    source: 'caldav',
+  })
+  assert.match(body, /^RRULE:FREQ=WEEKLY;BYDAY=TU\r?$/m)
+  assert.match(body, /^BEGIN:VALARM\r?$/m)
+  assert.match(body, /^TRIGGER:-PT15M\r?$/m)
+  const [parsed] = parseIcs(body, 'caldav-acct', { source: 'caldav', readOnly: false })
+  assert.deepEqual(parsed.recurrence, ['RRULE:FREQ=WEEKLY;BYDAY=TU'])
+  assert.deepEqual(parsed.reminders, [{ method: 'popup', minutes: 15 }])
+})
+
+test('a 412 conflict is recorded and can be resolved via Keep server or Keep local retry op', async () => {
+  const ics = eventToCalDavIcs({
+    id: 'conf-1',
+    calendarId: 'caldav-acct',
+    title: 'Local edit title',
+    start: '2027-01-05T09:00:00.000Z',
+    end: '2027-01-05T10:00:00.000Z',
+    source: 'caldav',
+  })
+  saveCalDavWriteQueue('acct', [put('conf-1', '"v1"', ics)])
+  const { fetchImpl } = scripted([{ status: 412 }])
+  await flushCalDavWrites(fetchImpl, 'Basic x', 'acct')
+  const stored = loadCalDavConflicts()
+  assert.equal(stored.length, 1)
+  assert.equal(stored[0].title, 'Local edit title')
+  const retryOp = buildKeepLocalOp(stored[0], '"v2"')
+  assert.equal(retryOp.etag, '"v2"')
+  assert.equal(retryOp.ics, ics)
+  assert.equal(dismissCalDavConflict('acct', 'conf-1').length, 0)
 })

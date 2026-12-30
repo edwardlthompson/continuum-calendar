@@ -6,6 +6,7 @@ import type { CalendarEvent } from '@continuum/shared'
 import type { CalDavSyncState } from './caldavCollect.ts'
 import { enqueueCalDavOp, loadCalDavWriteQueue, saveCalDavWriteQueue, type CalDavWriteOp } from './caldavWriteQueue.ts'
 import { loadCalDavSyncState } from './caldavState.ts'
+import { alarmLinesForReminders } from './icsParse.ts'
 
 /** Locate a server member by UID. Returns its object URL, collection URL and ETag. */
 export function findCalDavMember(state: CalDavSyncState, uid: string): { collection: string; url: string; etag?: string } | undefined {
@@ -33,6 +34,11 @@ export function eventToCalDavIcs(ev: CalendarEvent): string {
   lines.push(`SUMMARY:${(ev.title || '').replace(/\r?\n/g, ' ')}`)
   if (ev.description) lines.push(`DESCRIPTION:${ev.description.replace(/\r?\n/g, '\\n')}`)
   if (ev.location) lines.push(`LOCATION:${ev.location.replace(/\r?\n/g, ' ')}`)
+  for (const rule of ev.recurrence ?? []) {
+    const trimmed = rule.trim()
+    if (!trimmed) continue
+    lines.push(trimmed.startsWith('RRULE:') ? trimmed : `RRULE:${trimmed}`)
+  }
   if (ev.allDay) {
     lines.push(`DTSTART;VALUE=DATE:${formatIcsDate(ev.start, true)}`)
     lines.push(`DTEND;VALUE=DATE:${formatIcsDate(ev.end, true)}`)
@@ -40,6 +46,7 @@ export function eventToCalDavIcs(ev: CalendarEvent): string {
     lines.push(`DTSTART:${formatIcsDate(ev.start)}`)
     lines.push(`DTEND:${formatIcsDate(ev.end)}`)
   }
+  lines.push(...alarmLinesForReminders(ev.reminders))
   lines.push('END:VEVENT', 'END:VCALENDAR')
   return lines.join('\r\n')
 }

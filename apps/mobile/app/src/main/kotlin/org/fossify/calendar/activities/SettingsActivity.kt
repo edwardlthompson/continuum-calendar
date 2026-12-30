@@ -185,6 +185,7 @@ class SettingsActivity : SimpleActivity() {
     override fun onResume() {
         super.onResume()
         setupContinuumAppLock()
+        setupContinuumDuplicateScanner()
         setupTopAppBar(topAppBar = binding.settingsAppbar, navigationIcon = NavigationIcon.Arrow)
         setupSettingItems()
         setupSettingsSearch()
@@ -292,6 +293,7 @@ class SettingsActivity : SimpleActivity() {
         setupContinuumSlotMin()
         setupContinuumWeeklyViewDays()
         setupContinuumAppLock()
+        setupContinuumDuplicateScanner()
         setupContinuumNotifications()
         setupVibrate()
         setupReminderSound()
@@ -873,6 +875,14 @@ class SettingsActivity : SimpleActivity() {
         settingsContinuumAppLockHolder.setOnClickListener {
             startActivity(
                 Intent(this@SettingsActivity, org.fossify.calendar.continuum.AppLockSettingsActivity::class.java),
+            )
+        }
+    }
+
+    private fun setupContinuumDuplicateScanner(): Unit = with(binding) {
+        settingsContinuumDuplicateScannerHolder.setOnClickListener {
+            startActivity(
+                Intent(this@SettingsActivity, org.fossify.calendar.continuum.DuplicateScannerActivity::class.java),
             )
         }
     }

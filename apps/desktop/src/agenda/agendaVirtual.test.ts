@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   computeAgendaVirtualRange,
   estimateSectionHeight,
+  resolveSectionHeights,
   sectionIndexForDate,
   sectionOffset,
 } from './agendaVirtual.ts'
@@ -70,4 +71,12 @@ test('sectionIndexForDate finds a day or reports absence', () => {
   const dates = ['2026-12-28', '2026-12-29', '2026-12-30']
   assert.equal(sectionIndexForDate(dates, '2026-12-30'), 2)
   assert.equal(sectionIndexForDate(dates, '2027-01-01'), -1)
+})
+
+test('resolveSectionHeights prefers measured heights and falls back to estimates', () => {
+  const dates = ['2026-12-28', '2026-12-29', '2026-12-30']
+  const resolved = resolveSectionHeights(dates, [1, 3, 2], 44, { '2026-12-29': 210 })
+  assert.equal(resolved[0], estimateSectionHeight(1, 44))
+  assert.equal(resolved[1], 222) // 210 measured + 12 gap
+  assert.equal(resolved[2], estimateSectionHeight(2, 44))
 })

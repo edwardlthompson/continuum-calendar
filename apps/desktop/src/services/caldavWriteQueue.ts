@@ -4,6 +4,7 @@
  * and stops at the first network or server error so nothing is sent out of sequence.
  */
 import { CalDavPreconditionError, deleteCalDavObject, putCalDavObject, type FetchLike } from './caldavClient.ts'
+import { recordCalDavConflict } from './caldavConflicts.ts'
 
 export interface CalDavWriteOp {
   kind: 'put' | 'delete'
@@ -73,6 +74,7 @@ export async function flushCalDavWrites(
     } catch (e) {
       if (e instanceof CalDavPreconditionError) {
         conflicts.push(op.eventId)
+        recordCalDavConflict(accountId, op)
       } else {
         error = e instanceof Error ? e.message : String(e)
         remaining.push(op)

@@ -196,6 +196,13 @@
             android:parentActivityName=".activities.SettingsActivity" />
 
         <activity
+            android:name=".continuum.DuplicateScannerActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="@string/continuum_duplicate_scanner"
+            android:parentActivityName=".activities.SettingsActivity" />
+
+        <activity
             android:name="org.fossify.commons.activities.CustomizationActivity"
             android:configChanges="orientation"
             android:exported="false"
