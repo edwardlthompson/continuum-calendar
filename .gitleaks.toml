@@ -34,4 +34,8 @@ paths = [
   '''^examples/web/src/privacy-report/sanitize-fixtures\.json$''',
   '''^examples/android/app/src/test/resources/sanitize-fixtures\.json$''',
 ]
+# localStorage key name (not a credential). Earlier commits used the name STAMPS_KEY, which generic-api-key matched.
+regexes = [
+  '''^continuum\.stamps\.v1$''',
+]
 # Do not add home SDK/JDK/env paths or signing material to paths above.
