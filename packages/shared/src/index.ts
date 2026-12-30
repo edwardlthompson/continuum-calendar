@@ -34,6 +34,7 @@ export {
   defaultCalendarNotifyPrefs,
   defaultContinuumSettings,
   defaultSettingsEnvelope,
+  networkSyncAllowed,
   normalizeCalendarNotifyPrefs,
   normalizeFirstDayOfWeek,
   normalizeWeekHourDisplay,
@@ -108,3 +109,35 @@ export {
 } from './recurrence.js'
 export { applyRecurrenceEdit, expandRecurringEvents } from './recurrenceExpand.js'
 export { nextRemainingTickMs, remainingTodayCount } from './todayBadge.js'
+export { parseQuickAdd, type QuickAddResult } from './quickAdd.js'
+export { yearDensity, densityLevel, type YearDensity } from './yearDensity.js'
+export { eventMatchesQuery, collectTags } from './eventFilter.js'
+export {
+  applyTemplate,
+  parseTemplates,
+  templateFromDraft,
+  addEventTemplate,
+  removeEventTemplate,
+  serializeTemplates,
+  MAX_EVENT_TEMPLATES,
+  type EventTemplate,
+  type TemplateDraft,
+  type TemplateInput,
+} from './eventTemplates.js'
+export {
+  addSavedFilter,
+  MAX_SAVED_FILTERS,
+  parseSavedFilters,
+  removeSavedFilter,
+  savedFilterId,
+  serializeSavedFilters,
+  type SavedFilter,
+} from './savedFilters.js'
+export { timeZoneRuler, zoneOffsetMinutes, type RulerRow } from './timeZoneRuler.js'
+export {
+  MAX_EXTRA_TIME_ZONES,
+  isKnownTimeZone,
+  normalizeExtraTimeZones,
+  parseExtraTimeZoneInput,
+  rulerZoneList,
+} from './extraTimeZones.js'

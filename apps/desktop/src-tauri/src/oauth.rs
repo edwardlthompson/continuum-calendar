@@ -7,30 +7,6 @@ use std::time::Duration;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
-/// PKCE S256 code verifier (64 random bytes, base64url).
-pub fn generate_code_verifier() -> String {
-    let bytes: Vec<u8> = (0..64).map(|_| rand::random::<u8>()).collect();
-    base64url_encode(&bytes)
-}
-
-/// PKCE S256 code challenge = base64url(SHA256(verifier)).
-pub fn code_challenge(verifier: &str) -> String {
-    use sha2::{Digest, Sha256};
-    let hash = Sha256::digest(verifier.as_bytes());
-    base64url_encode(&hash)
-}
-
-/// State token (32 random bytes, base64url).
-pub fn generate_state() -> String {
-    let bytes: Vec<u8> = (0..32).map(|_| rand::random::<u8>()).collect();
-    base64url_encode(&bytes)
-}
-
-fn base64url_encode(bytes: &[u8]) -> String {
-    use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
-    URL_SAFE_NO_PAD.encode(bytes)
-}
-
 /// Single-use state store to prevent replay attacks.
 static USED_STATES: std::sync::LazyLock<Mutex<std::collections::HashSet<String>>> =
     std::sync::LazyLock::new(|| Mutex::new(std::collections::HashSet::new()));

@@ -1,0 +1,6 @@
+Continuum Calendar 2.2.4 (31)
+
+• Desktop: Pomodoro focus timer on an event block, local to-do tray, segment alerts
+• Desktop: agenda virtualization, fixed-grid weekly print sheet
+• Android: app lock (PIN with optional fingerprint or face), settings screen
+• Android build: commons legacy support-compat excluded to fix debug dex merge

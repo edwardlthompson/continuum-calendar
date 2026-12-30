@@ -1,6 +1,7 @@
 package org.fossify.calendar
 
 import android.widget.Toast
+import org.fossify.calendar.continuum.AppLockGate
 import org.fossify.calendar.continuum.ContinuumAboutGuard
 import org.fossify.calendar.continuum.ContinuumDiagnostics
 import org.fossify.calendar.continuum.ContinuumSyncWorker
@@ -20,6 +21,7 @@ class App : FossifyApp() {
         ContinuumDiagnostics.install(this)
         HighRefreshDisplay.install(this)
         ContinuumAboutGuard.install(this)
+        AppLockGate.install(this)
         ContinuumDiagnostics.lastCrashSummary(this)?.let { summary ->
             ContinuumDiagnostics.e("Previous crash detected:\n$summary")
             Toast.makeText(

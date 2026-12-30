@@ -1,22 +1,9 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { resolveTheme, type ThemeMode } from '@continuum/shared'
 
 const STORAGE_KEY = 'continuum.themeMode'
 
-interface ThemeContextValue {
-  mode: ThemeMode
-  resolved: 'light' | 'dark'
-  setMode: (mode: ThemeMode) => void
-}
-
-const ThemeContext = createContext<ThemeContextValue | null>(null)
+import { ThemeContext } from './themeContextObject'
 
 function readStoredMode(): ThemeMode {
   const raw = localStorage.getItem(STORAGE_KEY)
@@ -58,8 +45,3 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   )
 }
 
-export function useTheme(): ThemeContextValue {
-  const ctx = useContext(ThemeContext)
-  if (!ctx) throw new Error('useTheme must be used within ThemeProvider')
-  return ctx
-}

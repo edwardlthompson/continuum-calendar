@@ -71,3 +71,13 @@ test('bare URL next to HTML delimiters does not swallow View', () => {
   }
   assert.equal(segs.some((s) => s.type === 'text' && s.value.includes('View')), true)
 })
+
+test('imported HTML cannot inject script, image handlers, or javascript: links', () => {
+  const hostile = '<img src=x onerror="alert(1)">Hi <a href="javascript:alert(2)">click</a> <script>alert(3)</script>'
+  const segments = linkifyText(hostile)
+  const links = segments.filter(s => s.type === 'link')
+  assert.equal(links.length, 0, 'javascript: href must not become a link')
+  const flat = segments.map(s => s.value).join('')
+  assert.ok(!flat.includes('<'), 'tags are stripped to plain text')
+  assert.ok(flat.includes('click'), 'anchor label survives as text')
+})

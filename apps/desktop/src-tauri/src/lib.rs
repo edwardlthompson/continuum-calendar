@@ -4,12 +4,12 @@ use std::sync::Mutex;
 use tauri::Emitter;
 
 mod autostart_guard;
-mod client;
 mod default_calendar;
 mod dev_ui_guard;
 mod location;
 mod oauth;
 mod token_vault;
+mod flyout;
 mod tray;
 mod tray_promote;
 mod updater;
@@ -117,6 +117,8 @@ pub fn run() {
             read_text_file_limited,
             location::suggest_locations,
             tray::set_day_badge,
+            flyout::flyout_hide,
+            flyout::flyout_open_main,
             window_behavior::set_window_behavior,
             updater::check_for_updates,
             updater::install_update,
@@ -124,6 +126,7 @@ pub fn run() {
         ])
         .on_window_event(|window, event| {
             window_behavior::on_window_event(window, event);
+            flyout::on_window_event(window, event);
         })
         .setup(|app| {
             if let Err(e) = tray::install(app) {

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import {
   isIsoDate,
   joinDateTime,
@@ -24,10 +24,13 @@ function DateCalendar({
 }) {
   const headingId = useId()
   const parsed = isIsoDate(value) ? value : ''
-  const now = new Date()
-  const initial = parsed ? new Date(`${parsed}T12:00:00`) : now
-  const [year, setYear] = useState(initial.getFullYear())
-  const [month0, setMonth0] = useState(initial.getMonth())
+  // Initial month is read once on mount (lazy init keeps the clock read out of render).
+  const [initial] = useState(() => {
+    const d = parsed ? new Date(`${parsed}T12:00:00`) : new Date()
+    return { year: d.getFullYear(), month0: d.getMonth() }
+  })
+  const [year, setYear] = useState(initial.year)
+  const [month0, setMonth0] = useState(initial.month0)
   const cells = monthCells(year, month0, firstDayOfWeek)
   const heading = new Date(year, month0, 1).toLocaleString(undefined, { month: 'long', year: 'numeric' })
 
@@ -109,11 +112,14 @@ export function DateOnlyField({
 }) {
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState(value.slice(0, 10))
+  const [draftSource, setDraftSource] = useState(value)
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
   const wrapRef = useRef<HTMLSpanElement>(null)
-
-  useEffect(() => {
+  // Re-sync the draft when the controlled value changes (state adjusted during render, not in an effect).
+  if (draftSource !== value) {
+    setDraftSource(value)
     setDraft(value.slice(0, 10))
-  }, [value])
+  }
 
   function commit(raw: string) {
     const next = raw.slice(0, 10)
@@ -144,7 +150,10 @@ export function DateOnlyField({
         className="shrink-0 rounded border border-[var(--cc-border)] px-2 py-1.5 text-sm"
         aria-label="Open calendar"
         aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setAnchorEl(anchorRef?.current ?? wrapRef.current)
+          setOpen((v) => !v)
+        }}
       >
         Pick
       </button>
@@ -152,7 +161,7 @@ export function DateOnlyField({
         <DateCalendar
           value={isIsoDate(draft) ? draft : value.slice(0, 10)}
           firstDayOfWeek={firstDayOfWeek}
-          anchor={anchorRef?.current ?? wrapRef.current}
+          anchor={anchorEl}
           onClose={() => setOpen(false)}
           onPick={(iso) => {
             commit(iso)

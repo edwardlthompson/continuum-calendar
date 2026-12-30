@@ -1,54 +1,57 @@
+import { assertNetworkSyncAllowed } from './networkGate'
 import type { CalendarEvent } from '@continuum/shared'
 import { replaceEventsForCalendar } from '../data/eventReplace'
 import type { CalDavAccount } from './caldav'
 import { calDavAuthHeader } from './caldav'
-import { calDavTimeRange, extractCalendarDataBlocks } from './caldavParse'
 import { parseIcs } from './ics'
+import { discoverCalDavCollections, type FetchLike } from './caldavClient'
+import { collectCalDavMembers } from './caldavCollect'
+import { loadCalDavSyncState, saveCalDavSyncState } from './caldavState'
+import { flushCalDavWrites, type CalDavFlushResult } from './caldavWriteQueue'
 
-const REPORT_DAYS_BACK = 7
-const REPORT_DAYS_AHEAD = 90
+export { loadCalDavSyncState, saveCalDavSyncState }
 
-function calendarQueryBody(from: Date, to: Date): string {
-  const { start, end } = calDavTimeRange(from, to)
-  return `<?xml version="1.0" encoding="utf-8"?>
-<c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
-  <d:prop><d:getetag/><c:calendar-data/></d:prop>
-  <c:filter>
-    <c:comp-filter name="VCALENDAR">
-      <c:comp-filter name="VEVENT">
-        <c:time-range start="${start}" end="${end}"/>
-      </c:comp-filter>
-    </c:comp-filter>
-  </c:filter>
-</c:calendar-query>`
+/** Send every queued write for one account. Runs before a pull so local edits are not reverted. */
+export function pushCalDavAccount(account: CalDavAccount): Promise<CalDavFlushResult> {
+  return flushCalDavWrites((url, init) => fetch(url, init), calDavAuthHeader(account), account.id)
 }
 
 export function calDavCalendarId(account: CalDavAccount): string {
   return `caldav-${account.id}`
 }
 
-/** REPORT calendar-query on the account URL and replace stored CalDAV events. */
+/**
+ * Discover the account's calendars, then sync each one incrementally (sync-collection) and replace
+ * the stored CalDAV events. When discovery finds no calendars, the account URL is treated as the
+ * collection, matching how accounts were configured before autodiscovery.
+ */
 export async function syncCalDavEvents(account: CalDavAccount): Promise<CalendarEvent[]> {
-  const url = account.serverUrl.replace(/\/?$/, '/')
-  const from = new Date()
-  from.setDate(from.getDate() - REPORT_DAYS_BACK)
-  const to = new Date()
-  to.setDate(to.getDate() + REPORT_DAYS_AHEAD)
-  const res = await fetch(url, {
-    method: 'REPORT',
-    headers: {
-      Authorization: calDavAuthHeader(account),
-      Depth: '1',
-      'Content-Type': 'application/xml; charset=utf-8',
-    },
-    body: calendarQueryBody(from, to),
-  })
-  if (!res.ok && res.status !== 207) {
-    throw new Error(`CalDAV REPORT failed: ${res.status}`)
+  assertNetworkSyncAllowed()
+  // Upload first: a pull that ran ahead would replace local edits that are still waiting to be sent.
+  const pushed = await pushCalDavAccount(account)
+  if (pushed.error) throw new Error(`CalDAV upload pending: ${pushed.error}`)
+  if (pushed.conflicts.length) console.warn(`CalDAV: ${pushed.conflicts.length} local edit(s) lost to newer server copies`)
+  const auth = calDavAuthHeader(account)
+  const fetchImpl: FetchLike = (url, init) => fetch(url, init)
+  const accountUrl = account.serverUrl.replace(/\/?$/, '/')
+
+  let urls: string[] = []
+  try {
+    urls = (await discoverCalDavCollections(fetchImpl, auth, account.serverUrl)).map((c) => c.url)
+  } catch {
+    urls = []
   }
-  const calendarId = calDavCalendarId(account)
-  const events = extractCalendarDataBlocks(await res.text()).flatMap((ics) =>
-    parseIcs(ics, calendarId, { source: 'caldav', readOnly: true }),
+  if (urls.length === 0) urls = [accountUrl]
+
+  const { icsBlocks, state } = await collectCalDavMembers(
+    fetchImpl,
+    auth,
+    urls,
+    loadCalDavSyncState(account.id),
   )
+  saveCalDavSyncState(account.id, state)
+
+  const calendarId = calDavCalendarId(account)
+  const events = icsBlocks.flatMap((ics) => parseIcs(ics, calendarId, { source: 'caldav', readOnly: false }))
   return replaceEventsForCalendar(calendarId, 'caldav', events)
 }

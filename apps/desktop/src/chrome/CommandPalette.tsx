@@ -1,14 +1,18 @@
 import { useRef, useState } from 'react'
-import { filterPaletteCommands, type PaletteCommandId } from './paletteCommands'
+import { PALETTE_COMMANDS, filterPaletteCommands, type PaletteCommand, type PaletteCommandId } from './paletteCommands'
 import { useDismiss } from './useDismiss'
 
 export function CommandPalette(props: {
   onClose: () => void
   onRun: (id: PaletteCommandId) => void
+  /** Extra commands (e.g. saved stamps) appended to the built-in list. */
+  commands?: PaletteCommand[]
+  /** Called with the typed text when no command matches; the caller parses it into an event draft. */
+  onQuickAdd?: (text: string) => void
 }) {
   const root = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
-  const hits = filterPaletteCommands(query)
+  const hits = filterPaletteCommands(query, [...PALETTE_COMMANDS, ...(props.commands ?? [])])
   useDismiss(true, props.onClose, root)
 
   return (
@@ -27,14 +31,29 @@ export function CommandPalette(props: {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && hits[0]) {
+            if (e.key !== 'Enter') return
+            if (hits[0]) {
               e.preventDefault()
               props.onRun(hits[0].id)
+            } else if (query.trim() && props.onQuickAdd) {
+              e.preventDefault()
+              props.onQuickAdd(query.trim())
             }
           }}
         />
         {hits.length === 0 ? (
-          <p className="px-2 py-1.5 text-sm text-[var(--cc-muted)]">No matching commands</p>
+          <div className="px-2 py-1.5 text-sm">
+            <p className="text-[var(--cc-muted)]">No matching commands</p>
+            {query.trim() && props.onQuickAdd ? (
+              <button
+                type="button"
+                className="mt-1 block w-full rounded px-2 py-1.5 text-left hover:bg-[var(--cc-accent-soft)]"
+                onClick={() => props.onQuickAdd?.(query.trim())}
+              >
+                Create event “{query.trim()}”
+              </button>
+            ) : null}
+          </div>
         ) : (
           <ul role="listbox" aria-label="Commands" className="max-h-64 overflow-auto">
             {hits.map((c) => (

@@ -5,6 +5,7 @@ import {
   isValidEnvelope,
   normalizeCalendarNotifyPrefs,
   normalizeFirstDayOfWeek,
+  normalizeExtraTimeZones,
   normalizeWeekHourDisplay,
   prepareSettingsWrite,
   shouldApplyRemote,
@@ -97,6 +98,10 @@ export function normalizeSettings(raw: ContinuumSettings): ContinuumSettings {
         : defaults.notificationEnabled,
     calendarNotifyPrefs: normalizeCalendarNotifyPrefs(raw.calendarNotifyPrefs),
     weekHourDisplay: normalizeWeekHourDisplay(raw.weekHourDisplay),
+    extraTimeZones: normalizeExtraTimeZones(
+      raw.extraTimeZones,
+      Intl.DateTimeFormat().resolvedOptions().timeZone,
+    ),
   }
 }
 

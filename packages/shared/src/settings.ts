@@ -46,6 +46,8 @@ export interface ContinuumSettings {
    * Continuum local calendars still peer-sync via Drive App Data.
    */
   useGoogleCalendar: boolean
+  /** Stops all network sync (Google, Drive peer sync, CalDAV, ICS). Local calendars keep working. */
+  offlineOnly: boolean
   /** Per logicalId notify prefs (New event / Event reminder). */
   calendarNotifyPrefs: Record<string, CalendarNotifyPrefs>
   /**
@@ -53,6 +55,8 @@ export interface ContinuumSettings {
    * Working hours still drive free-slot / propose math only.
    */
   weekHourDisplay: WeekHourDisplay
+  /** Extra comparison zones (IANA names) shown as rulers in Rolling Week. */
+  extraTimeZones: string[]
 }
 
 export interface SettingsUpdatedBy {
@@ -99,8 +103,10 @@ export function defaultContinuumSettings(): ContinuumSettings {
     use24HourFormat: false,
     firstDayOfWeek: 0,
     useGoogleCalendar: true,
+    offlineOnly: false,
     calendarNotifyPrefs: {},
     weekHourDisplay: 'scroll',
+    extraTimeZones: [],
   }
 }
 
@@ -162,4 +168,9 @@ export function normalizeFirstDayOfWeek(value: unknown): number {
 /** Invalid/missing → scroll (readable tall slots). */
 export function normalizeWeekHourDisplay(value: unknown): WeekHourDisplay {
   return value === 'fit24' || value === 'scroll' ? value : 'scroll'
+}
+
+/** Network sync runs only when offline-only mode is off. */
+export function networkSyncAllowed(settings: { offlineOnly?: boolean }): boolean {
+  return !settings.offlineOnly
 }

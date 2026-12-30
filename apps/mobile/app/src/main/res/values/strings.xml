@@ -408,4 +408,29 @@
         Haven't found some strings? There's more at
         https://github.com/FossifyOrg/Commons/tree/master/commons/src/main/res
     -->
+    <!-- App lock (Continuum) -->
+    <string name="continuum_app_lock_settings">App lock</string>
+    <string name="continuum_app_lock_on">On</string>
+    <string name="continuum_app_lock_off">Off</string>
+    <string name="continuum_app_lock_title">Unlock Continuum</string>
+    <string name="continuum_app_lock_pin_hint">PIN</string>
+    <string name="continuum_app_lock_unlock">Unlock</string>
+    <string name="continuum_app_lock_biometric">Use fingerprint or face</string>
+    <string name="continuum_app_lock_use_pin">Use PIN</string>
+    <string name="continuum_app_lock_wrong">Wrong PIN</string>
+    <string name="continuum_app_lock_wait">Too many attempts. Try again in %1$d s</string>
+    <string name="continuum_app_lock_current_pin">Current PIN</string>
+    <string name="continuum_app_lock_new_pin">New PIN (4 to 8 digits)</string>
+    <string name="continuum_app_lock_confirm_pin">Confirm new PIN</string>
+    <string name="continuum_app_lock_idle_minutes">Lock after idle minutes (0 = only at start)</string>
+    <string name="continuum_app_lock_idle_invalid">Idle time must be 0 to 720 minutes</string>
+    <string name="continuum_app_lock_biometric_toggle">Unlock with fingerprint or face</string>
+    <string name="continuum_app_lock_biometric_unavailable">Biometrics are not set up on this device</string>
+    <string name="continuum_app_lock_save">Save</string>
+    <string name="continuum_app_lock_turn_off">Turn off app lock</string>
+    <string name="continuum_app_lock_current_wrong">Current PIN is wrong</string>
+    <string name="continuum_app_lock_pin_invalid">PIN must be 4 to 8 digits</string>
+    <string name="continuum_app_lock_pin_mismatch">New PINs do not match</string>
+    <string name="continuum_app_lock_saved">App lock saved</string>
+    <string name="continuum_app_lock_turned_off">App lock is off</string>
 </resources>

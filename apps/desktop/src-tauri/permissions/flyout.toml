@@ -1,0 +1,9 @@
+[[permission]]
+identifier = "allow-flyout-hide"
+description = "Allow the tray flyout to hide itself"
+commands.allow = ["flyout_hide"]
+
+[[permission]]
+identifier = "allow-flyout-open-main"
+description = "Allow the tray flyout to bring up the main window"
+commands.allow = ["flyout_open_main"]

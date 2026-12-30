@@ -8,27 +8,27 @@ export function AttendeeField(props: {
   googleSignedIn: boolean
 }) {
   const [query, setQuery] = useState('')
-  const [hits, setHits] = useState<ContactSummary[]>([])
+  const [result, setResult] = useState<{ q: string; items: ContactSummary[] }>({ q: '', items: [] })
+  const term = query.trim()
+  const eligible = props.googleSignedIn && term.length >= 2
+  // Only show hits that answer the current term, so stale results never linger.
+  const hits = eligible && result.q === term ? result.items : []
 
   useEffect(() => {
-    if (!props.googleSignedIn || query.trim().length < 2) {
-      setHits([])
-      return
-    }
+    if (!eligible) return
     const t = window.setTimeout(() => {
-      void searchGoogleContacts(query)
-        .then(setHits)
-        .catch(() => setHits([]))
+      void searchGoogleContacts(term)
+        .then(items => setResult({ q: term, items }))
+        .catch(() => setResult({ q: term, items: [] }))
     }, 250)
     return () => window.clearTimeout(t)
-  }, [query, props.googleSignedIn])
+  }, [term, eligible])
 
   function add(email: string, displayName?: string) {
     const clean = email.trim()
     if (!clean || props.attendees.some((a) => a.email === clean)) return
     props.onChange([...props.attendees, { email: clean, displayName }])
     setQuery('')
-    setHits([])
   }
 
   return (

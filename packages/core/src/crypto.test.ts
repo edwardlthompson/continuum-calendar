@@ -1,5 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { encryptPayload, decryptPayload, deriveKey, generateSalt, generateNonce, type EncryptedEnvelope } from './crypto';
+import {
+  encryptPayload,
+  decryptPayload,
+  deriveKey,
+  generateSalt,
+  generateNonce,
+  buildEnvelopeAad,
+  bytesToBase64,
+  base64ToBytes,
+  type EncryptedEnvelope,
+} from './crypto';
 
 describe('crypto', () => {
   it('deriveKey produces a 32-byte key from passphrase + salt', async () => {
@@ -61,5 +71,40 @@ describe('crypto', () => {
 
   it('generateNonce produces 12 bytes', () => {
     expect(generateNonce().length).toBe(12);
+  });
+
+  it('AAD-bound ciphertext rejects a different envelope metadata', async () => {
+    const key = await deriveKey('pass', generateSalt());
+    const payload = { title: 'Bound', start: 'x', end: 'y' };
+    const aad = buildEnvelopeAad({ v: 1, id: 'evt_1', rev: 3, deviceId: 'dev_a', deleted: false });
+    const encrypted = await encryptPayload(payload, key, aad);
+    expect(encrypted.enc.aad).toBe('meta-v1');
+    await expect(decryptPayload(encrypted, key)).rejects.toThrow();
+    const otherAad = buildEnvelopeAad({ v: 1, id: 'evt_1', rev: 4, deviceId: 'dev_a', deleted: false });
+    await expect(decryptPayload(encrypted, key, otherAad)).rejects.toThrow();
+    expect(await decryptPayload(encrypted, key, aad)).toEqual(payload);
+  });
+
+  it('buildEnvelopeAad is deterministic and field-sensitive', () => {
+    const a = buildEnvelopeAad({ v: 1, id: 'x', rev: 1, deviceId: 'd', deleted: true });
+    const b = buildEnvelopeAad({ v: 1, id: 'x', rev: 1, deviceId: 'd', deleted: true });
+    const c = buildEnvelopeAad({ v: 1, id: 'x', rev: 1, deviceId: 'e', deleted: true });
+    expect(new TextDecoder().decode(a)).toBe(new TextDecoder().decode(b));
+    expect(a).toEqual(b);
+    expect(a).not.toEqual(c);
+  });
+
+  it('encrypts and decrypts payloads far larger than the spread-argument limit', async () => {
+    const key = await deriveKey('big', generateSalt());
+    const payload = { title: 'x'.repeat(600_000), start: 'a', end: 'b' };
+    const encrypted = await encryptPayload(payload, key);
+    expect(await decryptPayload(encrypted, key)).toEqual(payload);
+  });
+
+  it('bytesToBase64 / base64ToBytes round-trip large buffers', () => {
+    const bytes = new Uint8Array(300_000).map((_, i) => i % 251);
+    const encoded = bytesToBase64(bytes);
+    expect(base64ToBytes(encoded)).toEqual(bytes);
+    expect(encoded).toBe(btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')));
   });
 });

@@ -1,12 +1,60 @@
-import type { ThemeMode, WeekHourDisplay } from '@continuum/shared'
+import { useState } from 'react'
+import {
+  MAX_EXTRA_TIME_ZONES,
+  parseExtraTimeZoneInput,
+  type ThemeMode,
+  type WeekHourDisplay,
+} from '@continuum/shared'
 import { textMatches } from './settingsCatalog'
 import { SettingsFieldSelect, SettingsRow } from './settingsUi'
 import type { SettingsSectionProps } from './settingsTypes'
+
+/** Comma-separated IANA zones; saved on blur. Remounted (via key) whenever the saved list changes. */
+function ExtraTimeZonesField({
+  zones,
+  onSave,
+}: {
+  zones: string[]
+  onSave: (zones: string[]) => void
+}) {
+  const [draft, setDraft] = useState(zones.join(', '))
+  const [rejected, setRejected] = useState<string[]>([])
+  return (
+    <div className="flex flex-col gap-1">
+      <input
+        aria-label="Extra time zones"
+        className="w-full rounded border border-[var(--cc-border)] cc-native-field px-1"
+        placeholder="Europe/Paris, Asia/Tokyo"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => {
+          const { zones: next, rejected: bad } = parseExtraTimeZoneInput(draft)
+          setRejected(bad)
+          onSave(next)
+          setDraft(next.join(', '))
+        }}
+      />
+      <span className="text-[11px] opacity-70">
+        Up to {MAX_EXTRA_TIME_ZONES} IANA zones. Each gets a ruler in Rolling Week.
+        {rejected.length > 0 ? ` Ignored: ${rejected.join(', ')}` : ''}
+      </span>
+    </div>
+  )
+}
 
 export function SettingsAppearance({ form, query }: SettingsSectionProps) {
   const show = (...labels: string[]) => textMatches(query, ...labels)
   return (
     <div className="space-y-3">
+      {show('Extra time zones', 'time zone', 'timezone', 'ruler', 'world clock') ? (
+        <SettingsRow label="Extra time zones" column>
+          <ExtraTimeZonesField
+            key={form.settings.extraTimeZones.join('|')}
+            zones={form.settings.extraTimeZones}
+            onSave={(zones) => form.persistSettings({ extraTimeZones: zones })}
+          />
+        </SettingsRow>
+      ) : null}
       {show('Theme', 'appearance', 'dark', 'light') ? (
         <SettingsRow label="Theme">
           <SettingsFieldSelect

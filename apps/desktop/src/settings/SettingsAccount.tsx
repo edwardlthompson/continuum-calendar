@@ -1,3 +1,46 @@
+import { SettingsAppLock } from './SettingsAppLock'
+import { SettingsRecoveryKey } from './SettingsRecoveryKey'
+import { SettingsEncryptedSync } from './SettingsEncryptedSync'
+import { SettingsSyncHealth } from './SettingsSyncHealth'
+import { getLocalEventsSyncDiagnostics } from '../services/localEventsSync'
+import { loadIcsSubscriptions } from '../services/icsSubscribe'
+import { loadCalDavAccounts } from '../services/caldav'
+import type { SyncSourceInput } from '../services/syncHealth'
+
+/** Builds the sync-health rows from data the app already persists. CalDAV keeps no timestamp, so it reports unknown. */
+/** Normalizes the form's mixed sync timestamp (string | number | Date) to an ISO string, or null when absent/invalid. */
+function syncedIso(v: string | number | Date | null | undefined): string | null {
+  if (v == null) return null
+  const d = new Date(v)
+  return Number.isNaN(d.getTime()) ? null : d.toISOString()
+}
+
+function syncSources(form: { signedIn: boolean; settings: { useGoogleCalendar: boolean }; lastSyncedAt?: string | number | Date | null; lastSyncError?: string | null }): SyncSourceInput[] {
+  const drive = getLocalEventsSyncDiagnostics()
+  return [
+    {
+      id: 'google',
+      label: 'Google Calendar',
+      enabled: form.signedIn && form.settings.useGoogleCalendar,
+      lastSyncedAt: syncedIso(form.lastSyncedAt),
+      lastError: form.lastSyncError ?? null,
+    },
+    {
+      id: 'drive',
+      label: 'Local events (Drive peer sync)',
+      enabled: form.signedIn,
+      pending: drive.tombstones + (drive.pendingPush ? 1 : 0),
+    },
+    { id: 'caldav', label: 'CalDAV', enabled: loadCalDavAccounts().length > 0 },
+    ...loadIcsSubscriptions().map((s) => ({
+      id: `ics:${s.id}`,
+      label: `ICS · ${s.displayName}`,
+      enabled: true,
+      lastSyncedAt: s.lastFetchedAt ?? null,
+      lastError: s.lastError ?? null,
+    })),
+  ]
+}
 import { isBirthdayCalendarEntry } from '@continuum/shared'
 import { isGoogleConfigured } from '../auth/googleAuth'
 import { queueGoogleTasksScope } from '../services/googleTasksMap'
@@ -69,6 +112,24 @@ export function SettingsAccount({ form, query }: SettingsSectionProps) {
                   : 'Sign in with Google'}
           </button>
         </>
+      ) : null}
+      {show('App lock', 'PIN', 'privacy', 'idle') ? <SettingsAppLock /> : null}
+      {show('Recovery key', 'encryption', 'e2ee', 'privacy', 'key') ? <SettingsRecoveryKey /> : null}
+      {show('Encrypted sync', 'vault', 'conflict', 'encryption', 'e2ee', 'sync', 'drive') ? <SettingsEncryptedSync /> : null}
+      {show('Sync health', 'status', 'sync', 'drive', 'caldav', 'ics') ? (
+        <SettingsSyncHealth sources={syncSources(form)} />
+      ) : null}
+      {show('Offline only', 'Privacy', 'network', 'sync') ? (
+        <SettingsRow
+          label="Offline only"
+          title="Stops all network sync: Google, Drive peer sync, CalDAV and ICS subscriptions. Local calendars keep working."
+        >
+          <input
+            type="checkbox"
+            checked={form.settings.offlineOnly}
+            onChange={(e) => form.persistSettings({ offlineOnly: e.target.checked })}
+          />
+        </SettingsRow>
       ) : null}
       {show('Use Google Calendar', 'Google', 'privacy') ? (
         <SettingsRow

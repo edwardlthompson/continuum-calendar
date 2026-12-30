@@ -24,6 +24,20 @@ export default defineConfig({
     },
   },
   envPrefix: ['VITE_', 'TAURI_'],
+  build: {
+    // Vendor chunks keep the app entry small and let the browser cache libraries across releases.
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-fullcalendar', test: /node_modules[\\/]@fullcalendar[\\/]/, priority: 30 },
+            { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 20 },
+            { name: 'vendor-tauri', test: /node_modules[\\/]@tauri-apps[\\/]/, priority: 10 },
+          ],
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       '@continuum/shared': path.resolve(rootDir, '../../packages/shared/src'),

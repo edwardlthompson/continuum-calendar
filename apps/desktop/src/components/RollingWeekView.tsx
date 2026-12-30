@@ -3,47 +3,19 @@ import FullCalendar from '@fullcalendar/react'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import multiMonthPlugin from '@fullcalendar/multimonth'
+import { rulerZoneList } from '@continuum/shared'
+import { TimezoneRuler } from './TimezoneRuler'
 import interactionPlugin from '@fullcalendar/interaction'
 import type { DateSelectArg, EventClickArg, EventInput } from '@fullcalendar/core'
-import {
-  eventOccurrenceKey,
-  type CalendarEvent,
-  type CalendarListEntry,
-  type WeekHourDisplay,
-} from '@continuum/shared'
+import { eventOccurrenceKey, localDateKey } from '@continuum/shared'
 import { fullCalendarTimeFormats } from '../utils/timeFormat'
-import {
-  fullDaySlotWindow,
-  isGridEventEditable,
-  weekScrollFocusTime,
-  type GridMoveArg,
-} from '../grid/gridMove'
+import { fullDaySlotWindow, isGridEventEditable, weekScrollFocusTime } from '../grid/gridMove'
 import { weekAnchor } from './weekNav'
+import { TaskTray } from './TaskTray'
+import { taskBlockRange } from '../services/taskTimeBlock'
+import { TASKS_CALENDAR_ID } from '../services/googleTasksMap'
 import { renderWeekEventContent } from './weekViewEventContent'
-
-interface RollingWeekViewProps {
-  events: CalendarEvent[]
-  calendars?: CalendarListEntry[]
-  rollingWeekFromToday?: boolean
-  redactTitles?: boolean
-  use24HourFormat?: boolean
-  firstDayOfWeek?: number
-  weeklyViewDays?: number
-  conflictIds?: Set<string>
-  /** Used only for initial scroll focus in scroll mode (not slot clipping). */
-  workingHours?: { start?: string; end?: string }
-  weekHourDisplay?: WeekHourDisplay
-  moveBusy?: boolean
-  onSelectEvent?: (event: CalendarEvent) => void
-  onSelectSlot?: (start: Date, end: Date) => void
-  onMoveEvent?: (event: CalendarEvent, arg: GridMoveArg, revert: () => void) => void
-  calendarView?: 'rollingWeek' | 'dayGridMonth' | 'multiMonthYear'
-  focusDate?: string
-  focusSeq?: number
-  focusScrollTime?: string
-  /** Shift the rolling week by ±1 day (arrows beside the date-range title). */
-  onShiftDays?: (deltaDays: number) => void
-}
+import type { RollingWeekViewProps } from './rollingWeekProps'
 
 /** Hourly slots in fit24 so 24 rows fill the pane without a forced CSS height. */
 const FIT_SLOT_DURATION = '01:00:00'
@@ -60,9 +32,11 @@ export function RollingWeekView({
   conflictIds,
   workingHours,
   weekHourDisplay = 'scroll',
+  extraTimeZones = [],
   moveBusy = false,
   onSelectEvent,
   onSelectSlot,
+  onTaskDrop,
   onMoveEvent,
   calendarView = 'rollingWeek',
   focusDate,
@@ -72,9 +46,17 @@ export function RollingWeekView({
 }: RollingWeekViewProps) {
   const [hideWeekends, setHideWeekends] = useState(false)
   const [tempTimeZone, setTempTimeZone] = useState<'local' | string>('local')
+  const homeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  const rulerZones = useMemo(
+    () => rulerZoneList(homeZone, tempTimeZone, extraTimeZones),
+    [homeZone, tempTimeZone, extraTimeZones],
+  )
   const calendarRef = useRef<FullCalendar>(null)
+  const openTasks = useMemo(() => events.filter((e) => e.calendarId === TASKS_CALENDAR_ID), [events])
   const onShiftDaysRef = useRef(onShiftDays)
-  onShiftDaysRef.current = onShiftDays
+  useEffect(() => {
+    onShiftDaysRef.current = onShiftDays
+  }, [onShiftDays])
   const today = useMemo(
     () => weekAnchor(rollingWeekFromToday, firstDayOfWeek),
     [rollingWeekFromToday, firstDayOfWeek],
@@ -202,6 +184,14 @@ export function RollingWeekView({
         scrollMode ? 'cc-week-scroll' : 'cc-week-fit24'
       }`}
     >
+      {rulerZones.map((zone) => (
+        <TimezoneRuler
+          key={zone}
+          homeZone={homeZone}
+          otherZone={zone}
+          dateKey={focusDate ? focusDate.slice(0, 10) : localDateKey(today.getTime())}
+        />
+      ))}
       <div className="flex items-center justify-between mb-2 gap-2">
         <div className="flex items-center gap-2">
           <label className="flex items-center gap-1 text-xs opacity-70 cursor-pointer">
@@ -233,6 +223,7 @@ export function RollingWeekView({
           </select>
         </div>
       </div>
+      {calendarView === 'rollingWeek' ? <TaskTray tasks={openTasks} /> : null}
       <FullCalendar
         key={`${today.toISOString()}-${use24HourFormat}-${firstDayOfWeek}-${weeklyViewDays}-${weekHourDisplay}-${slotWindow.slotMinTime}-${slotWindow.slotMaxTime}-${slotDuration}`}
         ref={calendarRef}
@@ -278,6 +269,13 @@ export function RollingWeekView({
         editable={!moveBusy}
         selectable
         selectMirror
+        droppable
+        drop={(info) => {
+          const el = info.draggedEl as HTMLElement
+          if (!el.dataset.taskId) return
+          const { start, end } = taskBlockRange(info.date, info.allDay)
+          onTaskDrop?.({ id: el.dataset.taskId, title: el.dataset.taskTitle ?? 'Task' }, start, end)
+        }}
         dayMaxEvents={false}
         eventDisplay="block"
         eventTimeFormat={timeFormats.eventTimeFormat}

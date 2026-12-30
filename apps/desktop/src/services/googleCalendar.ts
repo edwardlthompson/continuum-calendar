@@ -5,13 +5,17 @@ import type {
   GoogleOAuthTokens,
 } from '@continuum/shared'
 import { logicalCalendarId } from '@continuum/shared'
+import { assertNetworkSyncAllowed } from './networkGate'
 import { ensureFreshTokens } from '../auth/googleAuth'
 import { applySeriesHydration, inferGoogleSeriesId } from './googleSeriesEdit'
+import { fetchWithBackoff } from './httpRetry'
+import { LruMap } from './lruMap'
 
 const CALENDAR_BASE = 'https://www.googleapis.com/calendar/v3'
 const PEOPLE_BASE = 'https://people.googleapis.com/v1'
 
 async function authHeaders(): Promise<Headers> {
+  assertNetworkSyncAllowed()
   const tokens = await ensureFreshTokens()
   if (!tokens) throw new Error('Not authenticated with Google')
   const headers = new Headers()
@@ -136,7 +140,7 @@ function googleColorToHex(backgroundColor?: string, colorId?: string): string {
 
 export async function listGoogleCalendars(): Promise<CalendarListEntry[]> {
   const headers = await authHeaders()
-  const res = await fetch(`${CALENDAR_BASE}/users/me/calendarList?maxResults=250`, { headers })
+  const res = await fetchWithBackoff(() => fetch(`${CALENDAR_BASE}/users/me/calendarList?maxResults=250`, { headers }))
   if (!res.ok) throw new Error(`Calendar list failed: ${res.status}`)
   const data = (await res.json()) as {
     items?: Array<{
@@ -193,9 +197,8 @@ async function fetchAllGoogleEventPages(
   for (let page = 0; page < 40; page++) {
     const params = new URLSearchParams(baseParams)
     if (pageToken) params.set('pageToken', pageToken)
-    const res = await fetch(
-      `${CALENDAR_BASE}/calendars/${encodeURIComponent(calendarId)}/events?${params}`,
-      { headers },
+    const res = await fetchWithBackoff(() =>
+      fetch(`${CALENDAR_BASE}/calendars/${encodeURIComponent(calendarId)}/events?${params}`, { headers }),
     )
     if (res.status === 410) throw new Error('SYNC_TOKEN_EXPIRED')
     if (!res.ok) throw new Error(`Calendar list failed: ${res.status}`)
@@ -212,7 +215,8 @@ async function fetchAllGoogleEventPages(
   return { items, nextSyncToken }
 }
 
-const seriesMasterCache = new Map<string, CalendarEvent>()
+// Bounded so long sessions over huge calendars cannot grow the series cache without limit.
+const seriesMasterCache = new LruMap<string, CalendarEvent>(500)
 
 function seriesCacheKey(calendarId: string, eventId: string): string {
   return `${calendarId}\0${eventId}`
@@ -222,9 +226,10 @@ export async function getGoogleEvent(calendarId: string, eventId: string): Promi
   const cached = seriesMasterCache.get(seriesCacheKey(calendarId, eventId))
   if (cached) return cached
   const headers = await authHeaders()
-  const res = await fetch(
-    `${CALENDAR_BASE}/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`,
-    { headers },
+  const res = await fetchWithBackoff(() =>
+    fetch(`${CALENDAR_BASE}/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`, {
+      headers,
+    }),
   )
   if (!res.ok) throw new Error(`Calendar get failed: ${res.status}`)
   const mapped = mapGoogleEvent((await res.json()) as Record<string, unknown>, calendarId)
@@ -307,6 +312,7 @@ export async function createGoogleEvent(
   const headers = await authHeaders()
   headers.set('Content-Type', 'application/json')
   const body = googleEventBody(event)
+  // POST is not retried: a repeated create after a timeout could duplicate the event.
   const res = await fetch(`${CALENDAR_BASE}/calendars/${encodeURIComponent(calendarId)}/events`, {
     method: 'POST',
     headers,
@@ -327,9 +333,14 @@ export async function updateGoogleEvent(event: CalendarEvent): Promise<CalendarE
   headers.set('Content-Type', 'application/json')
   if (event.etag) headers.set('If-Match', event.etag)
   const body = googleEventBody(event)
-  const res = await fetch(
-    `${CALENDAR_BASE}/calendars/${encodeURIComponent(event.calendarId)}/events/${encodeURIComponent(event.id)}`,
-    { method: 'PUT', headers, body: JSON.stringify(body) },
+  // PUT retries only on 429 (request not processed). A retried 5xx could hit 412 after a silent success.
+  const res = await fetchWithBackoff(
+    () =>
+      fetch(
+        `${CALENDAR_BASE}/calendars/${encodeURIComponent(event.calendarId)}/events/${encodeURIComponent(event.id)}`,
+        { method: 'PUT', headers, body: JSON.stringify(body) },
+      ),
+    { shouldRetry: status => status === 429 },
   )
   if (res.status === 404) {
     const { id: _id, etag: _etag, updated: _updated, htmlLink: _link, source: _source, ...rest } = event
@@ -345,9 +356,11 @@ export async function updateGoogleEvent(event: CalendarEvent): Promise<CalendarE
 
 export async function deleteGoogleEvent(calendarId: string, eventId: string): Promise<void> {
   const headers = await authHeaders()
-  const res = await fetch(
-    `${CALENDAR_BASE}/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`,
-    { method: 'DELETE', headers },
+  const res = await fetchWithBackoff(() =>
+    fetch(`${CALENDAR_BASE}/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`, {
+      method: 'DELETE',
+      headers,
+    }),
   )
   // 404/410: already gone on Google — treat as success so local delete still sticks.
   if (!res.ok && res.status !== 204 && res.status !== 404 && res.status !== 410) {

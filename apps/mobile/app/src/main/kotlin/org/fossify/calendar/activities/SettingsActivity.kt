@@ -184,6 +184,7 @@ class SettingsActivity : SimpleActivity() {
 
     override fun onResume() {
         super.onResume()
+        setupContinuumAppLock()
         setupTopAppBar(topAppBar = binding.settingsAppbar, navigationIcon = NavigationIcon.Arrow)
         setupSettingItems()
         setupSettingsSearch()
@@ -290,6 +291,7 @@ class SettingsActivity : SimpleActivity() {
         setupContinuumWorkingHours()
         setupContinuumSlotMin()
         setupContinuumWeeklyViewDays()
+        setupContinuumAppLock()
         setupContinuumNotifications()
         setupVibrate()
         setupReminderSound()
@@ -860,6 +862,18 @@ class SettingsActivity : SimpleActivity() {
                 config.titleOverflowMode = any as Int
                 refresh()
             }
+        }
+    }
+
+    private fun setupContinuumAppLock(): Unit = with(binding) {
+        val store = org.fossify.calendar.continuum.AppLockStore(this@SettingsActivity)
+        settingsContinuumAppLockValue.setText(
+            if (store.isEnabled) R.string.continuum_app_lock_on else R.string.continuum_app_lock_off,
+        )
+        settingsContinuumAppLockHolder.setOnClickListener {
+            startActivity(
+                Intent(this@SettingsActivity, org.fossify.calendar.continuum.AppLockSettingsActivity::class.java),
+            )
         }
     }
 

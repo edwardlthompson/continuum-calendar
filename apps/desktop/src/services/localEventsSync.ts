@@ -21,6 +21,7 @@ import {
   saveCalendars,
   saveEvents,
 } from '../data/localStore'
+import { isNetworkSyncAllowed } from './networkGate'
 import { runPeerDriveOp } from './peerSyncControl'
 
 const DRIVE = 'https://www.googleapis.com/drive/v3'
@@ -228,6 +229,15 @@ export function recordLocalEventTombstone(calendarId: string, id: string): void 
   markLocalEventsPending()
 }
 
+/** Undo of a local delete: drop the tombstone so peers do not remove the restored event. */
+export function clearLocalEventTombstone(calendarId: string, id: string): void {
+  const env = loadEnvelope() ?? emptyLocalEventsEnvelope(updatedBy())
+  const deletedIds = env.deletedIds.filter((t) => !(t.calendarId === calendarId && t.id === id))
+  if (deletedIds.length === env.deletedIds.length) return
+  persistEnvelope({ ...env, deletedIds }, localStorage.getItem(LOCAL_ETAG))
+  markLocalEventsPending()
+}
+
 export async function reconcileLocalEventsPeer(opts?: {
   force?: boolean
 }): Promise<{
@@ -239,7 +249,8 @@ export async function reconcileLocalEventsPeer(opts?: {
   const result = await runPeerDriveOp(
     'Local events peer reconcile',
     async () => {
-      const accessToken = await bearer()
+      // Offline mode never fetches a token, so the peer reconcile below stays a no-op.
+      const accessToken = isNetworkSyncAllowed() ? await bearer() : null
       if (!accessToken) {
         return { events: loadEvents(), calendars: loadCalendars(), action: 'noop' as const }
       }
@@ -398,4 +409,9 @@ export function toPeerIso(value: string, allDay?: boolean): string {
   }
   const t = Date.parse(value)
   return Number.isFinite(t) ? new Date(t).toISOString() : value
+}
+
+/** Read-only snapshot for the Sync health panel: whether a push is pending and how many deletes are queued. */
+export function getLocalEventsSyncDiagnostics(): { pendingPush: boolean; tombstones: number } {
+  return { pendingPush: hasPending(), tombstones: loadEnvelope()?.deletedIds.length ?? 0 }
 }

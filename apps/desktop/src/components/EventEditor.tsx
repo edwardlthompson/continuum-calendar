@@ -6,6 +6,8 @@ import { AttendeeField } from './AttendeeField'
 import { DateTimeLocalField } from './DateTimeLocalField'
 import { EventDetailsFields, type EventDetailsValue } from './EventDetailsFields'
 import { LocationField } from './LocationField'
+import { FocusTimerPanel } from '../focus/FocusTimerPanel'
+import { blockDurationMs } from '../focus/focusTimer'
 
 interface EventEditorProps {
   initial?: Partial<CalendarEvent>
@@ -53,6 +55,11 @@ export function EventEditor({
   })
 
   const [scopeOpen, setScopeOpen] = useState(false)
+  const [focusOpen, setFocusOpen] = useState(false)
+  const focusBlockMs =
+    initial?.id && initial.start && initial.end && !initial.allDay
+      ? blockDurationMs(initial.start, initial.end)
+      : 0
   const selectedCal = writable.find((c) => c.id === calendarId) ?? writable[0]
   const occurrenceStart = initial?.occurrenceStart ?? (initial?.recurringEventId ? initial.start : undefined)
   const isSeries = Boolean(
@@ -116,6 +123,23 @@ export function EventEditor({
     >
       <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-4">
         <h2 className="mb-3 text-lg font-semibold">{initial?.id ? 'Edit event' : 'New event'}</h2>
+        {focusBlockMs > 0 ? (
+          focusOpen ? (
+            <FocusTimerPanel
+              title={title}
+              blockMs={focusBlockMs}
+              onClose={() => setFocusOpen(false)}
+            />
+          ) : (
+            <button
+              type="button"
+              className="mb-3 rounded border border-[var(--cc-border)] px-3 py-1 text-sm"
+              onClick={() => setFocusOpen(true)}
+            >
+              Focus on this block
+            </button>
+          )
+        ) : null}
         <div className="grid min-w-0 gap-4 lg:grid-cols-2 lg:items-start">
           <div className="flex min-w-0 flex-col gap-3">
             <label className="flex min-w-0 flex-col gap-1 text-sm">

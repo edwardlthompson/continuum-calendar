@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { HOUR_OPTIONS, MINUTE_OPTIONS } from '../utils/dateTimeLocal'
 
@@ -18,20 +18,24 @@ export function FloatingPanel({
   labelledBy?: string
   children: ReactNode
 }) {
-  const [pos, setPos] = useState({ top: 0, left: 0 })
-  const panelRef = useRef<HTMLDivElement>(null)
-
-  useLayoutEffect(() => {
-    if (!anchor) return
-    const r = anchor.getBoundingClientRect()
-    const width = Math.min(272, window.innerWidth - 16)
-    const left = Math.min(Math.max(8, r.left), window.innerWidth - width - 8)
-    const below = r.bottom + 4
-    const estimated = 288
-    const top =
-      below + estimated > window.innerHeight - 8 ? Math.max(8, r.top - estimated - 4) : below
-    setPos({ top, left })
-  }, [anchor])
+  const panelRef = useRef<HTMLDivElement | null>(null)
+  // Position is measured and written to the node directly when it mounts, so no state update is needed.
+  const setPanelNode = useCallback(
+    (el: HTMLDivElement | null) => {
+      panelRef.current = el
+      if (!el || !anchor) return
+      const r = anchor.getBoundingClientRect()
+      const width = Math.min(272, window.innerWidth - 16)
+      const left = Math.min(Math.max(8, r.left), window.innerWidth - width - 8)
+      const below = r.bottom + 4
+      const estimated = 288
+      const top =
+        below + estimated > window.innerHeight - 8 ? Math.max(8, r.top - estimated - 4) : below
+      el.style.top = `${top}px`
+      el.style.left = `${left}px`
+    },
+    [anchor],
+  )
 
   useEffect(() => {
     const onDoc = (e: PointerEvent) => {
@@ -52,11 +56,10 @@ export function FloatingPanel({
 
   return createPortal(
     <div
-      ref={panelRef}
+      ref={setPanelNode}
       role="dialog"
       aria-labelledby={labelledBy}
       className={`fixed z-[200] ${widthClass} rounded-lg border border-[var(--cc-border)] bg-[var(--cc-surface)] p-2 shadow-lg`}
-      style={{ top: pos.top, left: pos.left }}
     >
       {children}
     </div>,
@@ -78,6 +81,7 @@ function OptionMenu({
   ariaLabel: string
 }) {
   const [open, setOpen] = useState(false)
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
   const btnRef = useRef<HTMLButtonElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
 
@@ -96,12 +100,15 @@ function OptionMenu({
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setAnchorEl(btnRef.current)
+          setOpen((v) => !v)
+        }}
       >
         {value}
       </button>
       {open ? (
-        <FloatingPanel anchor={btnRef.current} onClose={() => setOpen(false)} widthClass="w-[4.5rem] p-1">
+        <FloatingPanel anchor={anchorEl} onClose={() => setOpen(false)} widthClass="w-[4.5rem] p-1">
           <div ref={listRef} role="listbox" aria-label={ariaLabel} className="max-h-48 overflow-y-auto">
             {options.map((opt) => (
               <button
