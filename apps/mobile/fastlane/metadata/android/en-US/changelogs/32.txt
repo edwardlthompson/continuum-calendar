@@ -1,0 +1,7 @@
+Continuum Calendar 2.3.0 (32)
+
+• Desktop: macOS Keychain & Linux Secret Service OAuth vault support
+• Desktop: Recovery key wired directly to encrypted vault unlock and rotation
+• Desktop: CalDAV recurring series writes (RRULE + VALARM) and side-by-side 412 conflict resolution
+• Desktop: Selectable tray flyout mini-month days and ResizeObserver-measured agenda virtualization
+• Android: Duplicate event scanner with selective review UI and widget resize refresh
