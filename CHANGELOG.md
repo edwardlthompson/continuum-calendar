@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0](https://github.com/edwardlthompson/continuum-calendar/compare/v2.2.4...v2.3.0) (2026-12-30)
+
+
+### Added
+
+* close partial roadmap gaps across keychain, CalDAV, flyout, agenda, and Android duplicate scanner ([c47055c](https://github.com/edwardlthompson/continuum-calendar/commit/c47055cfae39276b909b0351e91e95ea6301bf8d))
+
+
+### Changed
+
+* **deps:** Bump minimatch from 11.0.22 to 11.0.25 in /examples/web ([65fc1f5](https://github.com/edwardlthompson/continuum-calendar/commit/65fc1f5c540323dc67b2ce5aae8b7cbf74554b05))
+* **deps:** Bump minimatch from 11.0.22 to 11.0.25 in /examples/web ([25397a7](https://github.com/edwardlthompson/continuum-calendar/commit/25397a7c99a43ad134515eeb20f194c72570d31b))
+* **release:** bump app version to 2.3.0 ([ab5ac3d](https://github.com/edwardlthompson/continuum-calendar/commit/ab5ac3d1f46cb7e93e59b87393b8ed67e389a513))
+
 ## [Unreleased]
 
 ## [2.2.3](https://github.com/edwardlthompson/continuum-calendar/compare/v2.2.2...v2.2.3) (2026-12-28)
