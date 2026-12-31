@@ -1,7 +1,7 @@
 # Build Plan
 
 <!-- remaining-tally -->
-**Remaining:** AGENT 9 · AUTO 0 · HUMAN 0 · ADB 0 · **9 open**
+**Remaining:** AGENT 10 · AUTO 0 · HUMAN 0 · ADB 0 · **10 open**
 <!-- /remaining-tally -->
 
 > All 4 open rows resolved 2026-12-27. D1 B (README sideload note), D2 A (commit/tag landed), D3 B (research-complete), D4 A (core-library desugaring added). The 12 `⏸` rows are deferred gaps, not open work.
@@ -16,7 +16,7 @@ Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAININ
 
 <!-- parallel_exception: human-only iOS signing leftover; no AGENT parallel rows -->
 
-1. ⏸ [HUMAN] macOS: iOS framework link / signing when ready to ship CMP iOS (paused 2026-12-24)
+1. ⏸ [HUMAN] macOS: iOS framework link / signing when ready to ship CMP iOS (paused 2026-12-24; re-paused by owner 2026-12-30, logged in [HUMAN_BACKLOG.md](HUMAN_BACKLOG.md))
 
 ### Parallel
 
@@ -39,11 +39,11 @@ Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAININ
 
 ### P3 — features & hygiene
 
-11. ⏸ [AGENT] Add relative countdown indicators, one-tap open-in-maps, and a hide-weekends toggle (Proton Calendar UX) — https://proton.me/calendar
-12. ⏸ [AGENT] Evaluate Android 17 `AppFunctions` local read/create agenda intents for on-device assistants — https://android-developers.googleblog.com/ — Deferred 2026-12-26: Android 17 API investigation needed; feature requires implementation decision
-14. ⏸ [AGENT] Add a temporary time-zone view that does not change the saved calendar zone — https://workspaceupdates.googleblog.com/2026/12/ — Deferred 2026-12-26: UI/UX design required; depends on timezone selector component
-15. ⏸ [AGENT] Offer a lock-screen shortcut for today's agenda / add-event on Android 18 — https://www.droid-life.com/2026/12/18/android-18-lets-your-lock-screen-become-an-app-machine/ — Deferred 2026-12-26: Android 18 Beta 2 needed; API 38 lock-screen shortcuts not yet final
-16. ⏸ [AGENT] Borrow Obsidian 1.16.2 searchable-menu / command-pin UX and one-tap Android widget capture for new-item flows — https://obsidian.md/changelog/2026-12-22-desktop-v1.16.2/ — Deferred 2026-12-26: UX research needed; could enhance existing command palette
+11. ✅ [AGENT] Add relative countdown indicators, one-tap open-in-maps, and a hide-weekends toggle (Proton Calendar UX) — https://proton.me/calendar — Verified 2026-12-30, already shipped on desktop: countdown (`components/countdown.ts`, week view, under 1h), Hide Weekends toggle (`RollingWeekView.tsx`), map-open chooser (`MapOpenChooser.tsx`). No new code.
+12. ⏸ [AGENT] Evaluate Android 17 `AppFunctions` local read/create agenda intents for on-device assistants — https://android-developers.googleblog.com/ — Re-checked 2026-12-30: no `androidx.appfunctions` in the local Gradle cache and the repo has no reference to it. Adding the dependency is a decision: needs online Gradle resolution, then a device check on the Android 17 phone (CPH2655).
+14. ✅ [AGENT] Add a temporary time-zone view that does not change the saved calendar zone — https://workspaceupdates.googleblog.com/2026/12/ — Verified 2026-12-30, already shipped: the week view's zone selector (`RollingWeekView.tsx`) is `useState`, so it never writes the saved zone.
+15. ⏸ [AGENT] Offer a lock-screen shortcut for today's agenda / add-event on Android 18 — https://www.droid-life.com/2026/12/18/android-18-lets-your-lock-screen-become-an-app-machine/ — Deferred 2026-12-26: Android 18 Beta 2 needed; API 38 lock-screen shortcuts not yet final. Re-checked 2026-12-30: the `android18-beta2` AVD cannot boot (no hypervisor driver), so this stays blocked.
+16. 🔲 [AGENT] Borrow Obsidian 1.16.2 searchable-menu / command-pin UX and one-tap Android widget capture for new-item flows — https://obsidian.md/changelog/2026-12-22-desktop-v1.16.2/ — Desktop command-pin shipped 2026-12-30: pins persist in localStorage and sort to the top (`chrome/palettePins.ts`, 4 tests). 2026-12-30 (pass 8): one-tap Android widget capture shipped. The rolling-week widget has a "+" button that opens the event editor for today (`RollingWeekWidgetProvider`, `SplashActivity` `SHORTCUT_NEW_EVENT` + day code, `RollingWeek.quickAddDayCode`, 1 new test; `testFossDebugUnitTest` 54/54). Gap: the widget button has not been tapped on a device.
 
 ## Security & Dependencies (P1)
 
@@ -59,7 +59,7 @@ Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAININ
 
 > Important but non-critical dependency updates.
 
-3. ⏸ [AGENT] Smoke the Android app on Android 18 Beta 2 (API 38, build DP21.261204.009). Beta 2 is mostly fixes. Check background-service memory, main-thread MessageQueue assumptions, and share or capture intents that rely on an implicit URI grant — https://developer.android.com/about/versions/18/release-notes
+3. ⏸ [AGENT] Smoke the Android app on Android 18 Beta 2 (API 38, build DP21.261204.009). Beta 2 is mostly fixes. Check background-service memory, main-thread MessageQueue assumptions, and share or capture intents that rely on an implicit URI grant — https://developer.android.com/about/versions/18/release-notes — Still blocked for the Beta 2 target 2026-12-30: Windows Hypervisor Platform is enabled, but `HypervisorPresent=False` and the `aehd` emulator driver cannot start until the PC restarts. A software-only boot (`ANDROID_I_WANT_MY_TCG=yes`, `-accel off`) did not reach `sys.boot_completed` in about 25 minutes, so it was stopped. The one remaining step is a Windows restart, which has not been done because it would close open apps. Partial 2026-12-30: installed `calendar-2.3.0-foss-debug.apk` on the Android 17 phone (CPH2655, API 37) as `org.continuumcalendar.app.debug` alongside the release app; it launches, renders the agenda, and logged no FATAL errors. That is not a Beta 2 run.
 
 ## Dependency Hygiene (P2)
 
@@ -71,7 +71,7 @@ Finished: [COMPLETED_TASKS.md](COMPLETED_TASKS.md) · Ship: [docs/HUMAN_REMAININ
 
 ### News Bot To-Dos (folded from NEWS_INBOX.md)
 
-14. ⏸ [AGENT] Evaluate pnpm 13 Alpha migration path — current pnpm 12.25.1; v13.0.0-alpha.0 is too early for a production repo with 3 workspaces and CI. Re-evaluate when beta ships.
+14. ✅ [AGENT] Evaluate pnpm 13 Alpha migration path — current pnpm 12.25.1; v13.0.0-alpha.0 is too early for a production repo with 3 workspaces and CI. Re-evaluate when beta ships. — Evaluated 2026-12-30: no migration. The repo is npm-only (`package-lock.json`, npm workspaces in root `package.json`, npm in `.github/workflows`, no `pnpm-lock.yaml`). npm registry now shows `latest` 12.31.0 and `next-13` 13.0.0-alpha.1 (still alpha, no beta). Re-open only if a pnpm beta ships and the project decides to switch.
 15. ⏸ [AGENT] Take Tauri `2.13.2` — still not published on crates.io index (latest reachable is 2.11.3, which is already installed). Tauri 3.x is alpha. Re-run when 2.13.x lands.
 
 ## News Bot to-dos
