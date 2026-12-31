@@ -22,6 +22,12 @@ object RollingWeek {
         }
     }
 
+    /**
+     * Day a one-tap "+" capture on the strip creates an event for. Always today,
+     * even in calendar-week mode where today is not the first column.
+     */
+    fun quickAddDayCode(todayYmd: String): String = todayYmd
+
     /** Empty days show Open; busy days show the event count. */
     fun cellLabel(count: Int, openLabel: String): String =
         if (count <= 0) openLabel else count.toString()

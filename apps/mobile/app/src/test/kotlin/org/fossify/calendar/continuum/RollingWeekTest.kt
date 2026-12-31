@@ -1,6 +1,7 @@
 package org.fossify.calendar.continuum
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import java.time.LocalDate
 
@@ -24,6 +25,15 @@ class RollingWeekTest {
     fun cellLabelUsesOpenWhenEmpty() {
         assertEquals("Open", RollingWeek.cellLabel(0, "Open"))
         assertEquals("3", RollingWeek.cellLabel(3, "Open"))
+    }
+
+    @Test
+    fun quickAddTargetsTodayEvenWhenNotFirstColumn() {
+        // Calendar-week mode: Friday 2026-09-11 sits in column 4 of a Monday-start strip.
+        val codes = RollingWeek.dayCodes("20260911", rolling = false, isoWeekStart = 1)
+        assertEquals("20260911", RollingWeek.quickAddDayCode("20260911"))
+        assertEquals("20260907", codes.first())
+        assertNotEquals(codes.first(), RollingWeek.quickAddDayCode("20260911"))
     }
 
     @Test
