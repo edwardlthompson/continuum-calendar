@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { PALETTE_COMMANDS, filterPaletteCommands, type PaletteCommand, type PaletteCommandId } from './paletteCommands'
+import { readPalettePins, sortPinnedFirst, togglePalettePin, writePalettePins } from './palettePins'
 import { useDismiss } from './useDismiss'
 
 export function CommandPalette(props: {
@@ -12,8 +13,15 @@ export function CommandPalette(props: {
 }) {
   const root = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
-  const hits = filterPaletteCommands(query, [...PALETTE_COMMANDS, ...(props.commands ?? [])])
+  const [pins, setPins] = useState<string[]>(readPalettePins)
+  const hits = sortPinnedFirst(filterPaletteCommands(query, [...PALETTE_COMMANDS, ...(props.commands ?? [])]), pins)
   useDismiss(true, props.onClose, root)
+
+  const togglePin = (id: string) => {
+    const next = togglePalettePin(pins, id)
+    setPins(next)
+    writePalettePins(next)
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-[15vh]" role="presentation">
@@ -56,17 +64,30 @@ export function CommandPalette(props: {
           </div>
         ) : (
           <ul role="listbox" aria-label="Commands" className="max-h-64 overflow-auto">
-            {hits.map((c) => (
-              <li key={c.id} role="option">
-                <button
-                  type="button"
-                  className="block w-full rounded px-2 py-1.5 text-left text-sm hover:bg-[var(--cc-accent-soft)]"
-                  onClick={() => props.onRun(c.id)}
-                >
-                  {c.label}
-                </button>
-              </li>
-            ))}
+            {hits.map((c) => {
+              const pinned = pins.includes(c.id)
+              return (
+                <li key={c.id} role="option" className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    className="block flex-1 rounded px-2 py-1.5 text-left text-sm hover:bg-[var(--cc-accent-soft)]"
+                    onClick={() => props.onRun(c.id)}
+                  >
+                    {c.label}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`${pinned ? 'Unpin' : 'Pin'} ${c.label}`}
+                    aria-pressed={pinned}
+                    title={pinned ? 'Unpin command' : 'Pin command to top'}
+                    className="rounded px-1.5 py-1 text-xs opacity-70 hover:bg-[var(--cc-accent-soft)]"
+                    onClick={() => togglePin(c.id)}
+                  >
+                    {pinned ? '★' : '☆'}
+                  </button>
+                </li>
+              )
+            })}
           </ul>
         )}
       </div>
