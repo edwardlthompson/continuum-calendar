@@ -8,6 +8,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.4.0](https://github.com/edwardlthompson/continuum-calendar/compare/v2.3.0...v2.4.0) (2026-12-31)
+
+
+### Added
+
+* **android:** one-tap "+" capture on rolling-week widget ([5520c91](https://github.com/edwardlthompson/continuum-calendar/commit/5520c9135e29a837707bfa5f34eec74874765c93))
+* **desktop:** pin commands to the top of the command palette ([afb9e56](https://github.com/edwardlthompson/continuum-calendar/commit/afb9e566d2a7a9adf326bfd3493cf20e4cbd79f0))
+* widget quick capture and command palette pins (2.4.0) ([6934d82](https://github.com/edwardlthompson/continuum-calendar/commit/6934d82ff628facf99920640d07fde591236346c))
+
+
+### Fixed
+
+* **ci:** handle GH006 protected branch rejection in sync-open-prs-build-plan workflow ([2cdf1ec](https://github.com/edwardlthompson/continuum-calendar/commit/2cdf1ecd526377fc6ef54d1a2cf5148e71598ed5))
+* **ci:** tolerate disabled auto-merge in release-please queue step ([9f76354](https://github.com/edwardlthompson/continuum-calendar/commit/9f763542cc2532e1a988cc6b73ac9e792d353919))
+* **ci:** tolerate disabled auto-merge in release-please queue step ([d06be87](https://github.com/edwardlthompson/continuum-calendar/commit/d06be8704da99aac4a80e7577af8d99546d890c5))
+
+
+### Changed
+
+* **deps:** Bump amannn/action-semantic-pull-request ([#158](https://github.com/edwardlthompson/continuum-calendar/issues/158)) ([916d1b1](https://github.com/edwardlthompson/continuum-calendar/commit/916d1b1e619efd7e35330203eb2ad5b9f8da252d))
+* **deps:** Bump hono in /examples/node in the node-dependencies group ([#157](https://github.com/edwardlthompson/continuum-calendar/issues/157)) ([0bf3d6e](https://github.com/edwardlthompson/continuum-calendar/commit/0bf3d6e1e49773ea90da2839b596226f7e5ae11c))
+* **deps:** bump js-yaml to 4.3.3 in holiday-generator (Dependabot [#100](https://github.com/edwardlthompson/continuum-calendar/issues/100)) ([3944aff](https://github.com/edwardlthompson/continuum-calendar/commit/3944afff1d7089f8e579440944278201d3a32d06))
+* **deps:** Bump minimatch ([#156](https://github.com/edwardlthompson/continuum-calendar/issues/156)) ([da213ed](https://github.com/edwardlthompson/continuum-calendar/commit/da213ed75f1dc03283b141d9c09cac00ebecdba3))
+* **ops:** add ADB device smoke script and triage remaining build-plan rows ([94bac87](https://github.com/edwardlthompson/continuum-calendar/commit/94bac872ec3760866c28cd07848c8a28d7aa8cbb))
+* **release:** bump app version to 2.4.0 ([91fb3d9](https://github.com/edwardlthompson/continuum-calendar/commit/91fb3d971224d41a40ed216700638902931f76e7))
+
+
+### Documentation
+
+* **build-plan:** archive live-smoked agenda and weekly print rows ([ba87f6d](https://github.com/edwardlthompson/continuum-calendar/commit/ba87f6da842572930fd25938ade7b20fe1b17f45))
+
 ## [2.3.0](https://github.com/edwardlthompson/continuum-calendar/compare/v2.2.4...v2.3.0) (2026-12-30)
 
 
