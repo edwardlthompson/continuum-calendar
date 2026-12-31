@@ -1,0 +1,4 @@
+Continuum Calendar 2.4.0 (33)
+
+• Android: one-tap "+" on the rolling-week widget creates an event for today
+• Desktop: pin commands to the top of the command palette

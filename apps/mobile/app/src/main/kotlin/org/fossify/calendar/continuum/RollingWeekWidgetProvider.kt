@@ -14,6 +14,7 @@ import org.fossify.calendar.extensions.config
 import org.fossify.calendar.extensions.eventsHelper
 import org.fossify.calendar.helpers.DAILY_VIEW
 import org.fossify.calendar.helpers.DAY_CODE
+import org.fossify.calendar.helpers.SHORTCUT_NEW_EVENT
 import org.fossify.calendar.helpers.Formatter
 import org.fossify.calendar.helpers.VIEW_TO_OPEN
 import org.fossify.commons.extensions.getLaunchIntent
@@ -96,12 +97,27 @@ class RollingWeekWidgetProvider : AppWidgetProvider() {
                         ),
                     )
                 }
+                views.setTextColor(R.id.widget_week_add, color)
+                views.setOnClickPendingIntent(
+                    R.id.widget_week_add,
+                    PendingIntent.getActivity(
+                        context,
+                        ADD_REQUEST_CODE,
+                        Intent(context, SplashActivity::class.java).apply {
+                            action = SHORTCUT_NEW_EVENT
+                            putExtra(DAY_CODE, RollingWeek.quickAddDayCode(todayCode))
+                        },
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                    ),
+                )
                 mgr.updateAppWidget(id, views)
             }
         }
     }
 
     companion object {
+        /** Distinct from the day-column request codes (day codes are 8-digit). */
+        private const val ADD_REQUEST_CODE = 7001
         private val COL_IDS = intArrayOf(
             R.id.week_col_0, R.id.week_col_1, R.id.week_col_2, R.id.week_col_3,
             R.id.week_col_4, R.id.week_col_5, R.id.week_col_6,

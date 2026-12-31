@@ -41,4 +41,12 @@
         <TextView android:id="@+id/week_label_6" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:textSize="12sp" />
         <TextView android:id="@+id/week_count_6" style="@style/ContinuumWidgetWeekCount" />
     </LinearLayout>
+    <TextView
+        android:id="@+id/widget_week_add"
+        android:layout_width="40dp"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="+"
+        android:textSize="22sp"
+        android:textStyle="bold" />
 </LinearLayout>

@@ -43,6 +43,15 @@ class SplashActivity : AppCompatActivity() {
 
     private fun initActivity() {
         when {
+            intent.action == SHORTCUT_NEW_EVENT && intent.hasExtra(DAY_CODE) -> {
+                // One-tap "+" on the rolling-week widget: new event on the tapped day.
+                val dayCode = intent.getStringExtra(DAY_CODE) ?: Formatter.getDayCodeFromDateTime(DateTime())
+                Intent(this, EventActivity::class.java).apply {
+                    putExtra(NEW_EVENT_START_TS, getNewEventTimestampFromCode(dayCode))
+                    startActivity(this)
+                }
+            }
+
             intent.extras?.containsKey(DAY_CODE) == true -> Intent(this, MainActivity::class.java).apply {
                 putExtra(DAY_CODE, intent.getStringExtra(DAY_CODE))
                 putExtra(VIEW_TO_OPEN, intent.getIntExtra(VIEW_TO_OPEN, LAST_VIEW))
