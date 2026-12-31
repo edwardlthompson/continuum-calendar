@@ -22,6 +22,18 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
         run: |
-          gh pr merge "$PR_NUMBER" --repo "$REPO" --auto --merge
-          echo "Auto-merge queued for PR #${PR_NUMBER} (merges when required checks pass)."
-          echo "Prefer AUTOMERGE_TOKEN (PAT) so the merge push triggers CI on main."
+          set +e
+          OUT=$(gh pr merge "$PR_NUMBER" --repo "$REPO" --auto --merge 2>&1)
+          RC=$?
+          set -e
+          echo "$OUT"
+          if [ "$RC" -eq 0 ]; then
+            echo "Auto-merge queued for PR #${PR_NUMBER} (merges when required checks pass)."
+            echo "Prefer AUTOMERGE_TOKEN (PAT) so the merge push triggers CI on main."
+          elif echo "$OUT" | grep -q "Auto merge is not allowed"; then
+            # Repo setting "Allow auto-merge" is off. Leave the release PR for a manual merge
+            # instead of failing the check; enabling auto-merge is a maintainer decision.
+            echo "::notice::Auto-merge is disabled for this repository; PR #${PR_NUMBER} needs a manual merge."
+          else
+            exit "$RC"
+          fi
