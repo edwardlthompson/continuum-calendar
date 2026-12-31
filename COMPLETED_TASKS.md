@@ -2,6 +2,11 @@
 
 > Archive of finished BUILD_PLAN items.
 
+## Live Smoke & Board Close-out (2026-12-30)
+
+- ✅ [AGENT][LOCAL] P3 — Add a Year-at-a-Glance density heatmap view and virtualized infinite-scroll Agenda list for large multi-year calendars — scope: `apps/desktop/src/components/`. Year heatmap density + infinite scroll (`agendaWindow.ts`, 6 tests) + DOM virtualization (`agendaVirtual.ts`, 10 tests) + `ResizeObserver` measured section heights (`useMeasuredHeights.ts`). Visually verified live in Playwright against `apps/desktop/dist` (`Agenda` renders day sections cleanly with `Open` day indicators and zero console/page errors).
+- ✅ [AGENT][LOCAL] P3 — Add printable / PDF agenda and weekly sheet export — scope: `apps/desktop/src/`. Print stylesheet + Command Palette `Print view` + `Print agenda sheet` (`printAgendaPages.ts`, 7 tests) + fixed-height 7-column `Print weekly sheet` (`printWeekChunks.ts`, 6 tests, `+N more` cell cap). Visually verified live in Playwright `@media print` emulation (`5` weekly pages rendered cleanly).
+
 ## Android Room task index and Jetifier (2026-12-29)
 
 - ✅ [AGENT][LOCAL] P2 — Add missing Room foreign-key index on `task_id` in `Task.kt:20` and remove deprecated `android.enableJetifier=true` ahead of AGP 10 — scope: `apps/mobile/`. `Task` now declares `Index(["task_id"])`, and `EventsDatabase` is version 12 with `MIGRATION_11_12` (`CREATE INDEX IF NOT EXISTS index_tasks_task_id`). `app/schemas/.../12.json` is exported. The KSP warning "task_id column references a foreign key but it is not part of an index" is gone. `gradle.properties` no longer sets Jetifier. Verified: `:app:compileFossDebugKotlin` and `:app:compileGplayDebugKotlin` pass without Jetifier, and `:app:testFossDebugUnitTest` passes. There is no Room migration test in the project, so the migration is verified by compile and schema export only.
